@@ -1,0 +1,21 @@
+{# Responsive Google AdSense Advertisement Container — renders nothing when AdSense is unconfigured #}
+{% set slot_name = ad_slot_name|default('infeed') %}
+{% set is_slot_enabled = adsense_slot_enabled.get(slot_name, True) %}
+{% set current_slot_id = adsense_slots.get(slot_name, '') %}
+{% if is_slot_enabled and adsense_enabled and adsense_publisher_id and 'XXXX' not in adsense_publisher_id and current_slot_id %}
+<aside class="tah-ad-wrapper my-3" aria-label="Advertisement">
+    <div class="tah-ad-header d-flex justify-content-between align-items-center mb-1">
+        <span class="tah-ad-badge">Advertisement</span>
+        <span class="text-muted small">Sponsored Placement</span>
+    </div>
+    <div class="tah-ad-box">
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-client="{{ adsense_publisher_id }}"
+             data-ad-slot="{{ current_slot_id }}"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+</aside>
+{% endif %}

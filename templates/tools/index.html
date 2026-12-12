@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Trading Calculators &amp; Market Calendar — {{ site_name }}{% endblock %}
+{% block meta_description %}Free trading and investing calculators: SIP, Lumpsum &amp; CAGR, Margin, Position Size, Risk-Reward, Pivot Points, Equity Capital Gains Tax Estimator, and Market Calendar.{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-5">
+    <div class="container">
+        <span class="badge bg-info text-dark mb-2">Estimate Only &middot; Free Access</span>
+        <h1 class="display-6 fw-bold mb-2">Trading Calculators &amp; Market Tools</h1>
+        <p class="text-white-75 mb-0">Factual planning calculators and the Indian economic &amp; market calendar. No login required.</p>
+    </div>
+</section>
+
+<section class="py-5 tah-section-surface">
+    <div class="container">
+        <div class="row g-4">
+            {% for tool in calculators %}
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ url_for(tool.endpoint) }}" class="card tah-surface-card border shadow-sm rounded-4 h-100 text-decoration-none p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="tah-cat-icon"><i class="{{ tool.icon }}"></i></span>
+                        <span class="badge bg-navy-soft text-navy">{{ tool.badge }}</span>
+                    </div>
+                    <h2 class="h5 fw-bold text-navy mb-2">{{ tool.title }}</h2>
+                    <p class="text-muted small mb-3 flex-grow-1">{{ tool.summary }}</p>
+                    <span class="small fw-semibold text-primary">Open Calculator <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                </a>
+            </div>
+            {% endfor %}
+
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ url_for('tools.market_calendar') }}" class="card tah-surface-card border shadow-sm rounded-4 h-100 text-decoration-none p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="tah-cat-icon"><i class="fa-regular fa-calendar-days"></i></span>
+                        <span class="badge bg-info-subtle text-info-emphasis">Calendar &amp; .ics</span>
+                    </div>
+                    <h2 class="h5 fw-bold text-navy mb-2">Economic &amp; Market Calendar</h2>
+                    <p class="text-muted small mb-3 flex-grow-1">Filter RBI policy dates, F&amp;O expiry dates, market holidays, and corporate results with .ics downloads.</p>
+                    <span class="small fw-semibold text-primary">Open Calendar <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                </a>
+            </div>
+        </div>
+
+        {% include 'partials/tool_disclaimer.html' %}
+    </div>
+</section>
+{% endblock %}

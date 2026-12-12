@@ -1,0 +1,389 @@
+{% extends 'base.html' %}
+
+{% block title %}TradeApps Hub — Every Trading App. One Place.{% endblock %}
+{% block meta_description %}Discover, compare, and access your favourite stock, forex, crypto, options, algorithmic, desktop trading applications, and free learning books through trusted official download links.{% endblock %}
+
+{% block content %}
+<!-- Hero Section (Bespoke Split Fintech Layout) -->
+<section class="tah-hero text-white py-5 position-relative overflow-hidden">
+    <div class="tah-hero-glow"></div>
+    <div class="container position-relative py-3">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="badge rounded-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2 mb-3 fw-semibold">
+                    <i class="fa-solid fa-shield-check me-1"></i>{{ total_apps_count }} Listings &middot; {{ total_categories_count }} Specialized Categories
+                </span>
+                <h1 class="display-4 fw-bold mb-3 hero-heading">
+                    Discover Every Trading App in One Place
+                </h1>
+                <p class="lead text-white-75 mb-4">
+                    Explore, compare and access your favourite trading applications through trusted official download links.
+                </p>
+
+                <!-- Large Hero Search Bar with Live Suggestions -->
+                <div class="position-relative mb-3">
+                    <form action="{{ url_for('application.applications_list') }}" method="get" id="heroSearchForm">
+                        <div class="input-group input-group-lg shadow-lg rounded-4 overflow-hidden bg-white p-1">
+                            <span class="input-group-text bg-white border-0 text-muted ps-3">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="search"
+                                   name="q"
+                                   id="heroSearchInput"
+                                   class="form-control border-0 shadow-none text-dark"
+                                   placeholder="Search Kite, TradingView, API, Free, Android (typo-tolerant)..."
+                                   aria-label="Search trading applications"
+                                   autocomplete="off">
+                            <button class="btn btn-info fw-bold px-4 rounded-3 text-dark" type="submit">
+                                Search
+                            </button>
+                        </div>
+                    </form>
+                    <div id="heroSearchDropdown" class="tah-search-dropdown d-none shadow-lg rounded-4 mt-1 p-2"></div>
+                </div>
+
+                <!-- Quick-Filter & Popular Search Chips -->
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <a href="{{ url_for('application.platform_finder') }}" class="tah-hero-chip">
+                        <i class="fa-solid fa-sliders me-1 text-info"></i>Platform Finder
+                    </a>
+                    <a href="{{ url_for('application.applications_list', pricing='Free') }}" class="tah-hero-chip">
+                        <i class="fa-solid fa-gift me-1 text-success"></i>100% Free Tools
+                    </a>
+                    <a href="{{ url_for('application.applications_list', api='1') }}" class="tah-hero-chip">
+                        <i class="fa-solid fa-plug me-1 text-info"></i>With Trading API
+                    </a>
+                    <a href="{{ url_for('category.category_detail', slug='trading-learning-and-books') }}" class="tah-hero-chip">
+                        <i class="fa-solid fa-graduation-cap me-1 text-warning"></i>Free Books &amp; Docs
+                    </a>
+                    {% for ps in popular_searches[:3] %}
+                    <a href="{{ url_for('application.applications_list', q=ps.query_text) }}" class="tah-hero-chip">
+                        <i class="fa-solid fa-fire me-1 text-warning"></i>{{ ps.query_text }}
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <!-- Hero CTAs -->
+                <div class="d-flex flex-wrap gap-3 mb-3">
+                    <a href="{{ url_for('category.categories_list') }}" class="btn btn-info btn-lg fw-semibold px-4 rounded-3 text-dark shadow-sm">
+                        <i class="fa-solid fa-layer-group me-2"></i>Explore Categories
+                    </a>
+                    <a href="{{ url_for('application.applications_list') }}" class="btn btn-outline-light btn-lg fw-semibold px-4 rounded-3">
+                        <i class="fa-solid fa-table-cells-large me-2"></i>Browse All Apps
+                    </a>
+                </div>
+            </div>
+
+            <!-- Live Directory Matrix Panel -->
+            <div class="col-lg-5">
+                <div class="tah-hero-panel p-4 rounded-4 shadow-lg">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-white border-opacity-10">
+                        <div>
+                            <div class="small text-info fw-bold text-uppercase">Directory Snapshot</div>
+                            <div class="fw-bold fs-5">Explore by Market Desk</div>
+                        </div>
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">
+                            Official Links Only
+                        </span>
+                    </div>
+
+                    <div class="d-grid gap-2 mb-3">
+                        {% for cat in categories[:6] %}
+                        <a href="{{ url_for('category.category_detail', slug=cat.slug) }}" class="tah-matrix-row d-flex align-items-center justify-content-between p-2 rounded-3 text-decoration-none text-white">
+                            <span class="d-flex align-items-center gap-2">
+                                <span class="tah-matrix-icon"><i class="{{ cat.category_icon }}"></i></span>
+                                <span class="small fw-semibold">{{ cat.category_name }}</span>
+                            </span>
+                            <span class="badge rounded-pill bg-white bg-opacity-10 text-info">{{ cat.app_count }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-white border-opacity-10 small text-white-50">
+                        <span><i class="fa-solid fa-lock-open text-info me-1"></i>No Login Required</span>
+                        <a href="{{ url_for('category.categories_list') }}" class="text-info text-decoration-none fw-semibold">
+                            All {{ total_categories_count }} Categories <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hero AdSense Placement (renders only when AdSense is configured) -->
+        {% if adsense_enabled and adsense_publisher_id and 'XXXX' not in adsense_publisher_id and adsense_slots.get('hero') and adsense_slot_enabled.get('hero', True) %}
+        <div class="row justify-content-center mt-4">
+            <div class="col-12">
+                <div class="tah-ad-dark">
+                    {% set ad_slot_name = 'hero' %}
+                    {% include 'partials/ad_slot.html' %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Curated Trader Stacks Strip -->
+<section class="py-4 tah-card-strip border-bottom">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <a href="{{ url_for('application.platform_finder') }}" class="tah-stack-pill d-flex align-items-center gap-3 p-3 rounded-4 text-decoration-none">
+                    <span class="tah-stack-icon bg-info-subtle text-info-emphasis"><i class="fa-solid fa-sliders"></i></span>
+                    <div>
+                        <div class="fw-bold text-navy small">Trading Platform Finder</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">Match apps to your OS, budget &amp; API needs</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{{ url_for('application.compare_applications') }}" class="tah-stack-pill d-flex align-items-center gap-3 p-3 rounded-4 text-decoration-none">
+                    <span class="tah-stack-icon bg-success-subtle text-success"><i class="fa-solid fa-code-compare"></i></span>
+                    <div>
+                        <div class="fw-bold text-navy small">Compare Up to 4 Platforms</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">Charges, markets, charting, APIs &amp; support</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{{ url_for('tools.tools_index') }}" class="tah-stack-pill d-flex align-items-center gap-3 p-3 rounded-4 text-decoration-none">
+                    <span class="tah-stack-icon bg-primary-subtle text-primary"><i class="fa-solid fa-calculator"></i></span>
+                    <div>
+                        <div class="fw-bold text-navy small">Trading Calculators &amp; Calendar</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">SIP, Margin, Position Size, Pivot Points &amp; RBI Dates</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Upcoming Market & Economic Calendar Widget -->
+<section class="py-4 tah-section-surface border-bottom">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+            <div>
+                <h2 class="h5 fw-bold text-navy mb-0">
+                    <i class="fa-regular fa-calendar-days text-info me-2"></i>Upcoming Market &amp; Economic Dates
+                </h2>
+                <p class="text-muted small mb-0">For information only — verify dates on official NSE, BSE, or RBI circulars.</p>
+            </div>
+            <a href="{{ url_for('tools.market_calendar') }}" class="btn btn-sm btn-outline-navy rounded-pill px-3 fw-semibold">
+                Full Calendar <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        {% if upcoming_events %}
+        <div class="row g-3">
+            {% for ev in upcoming_events %}
+            <div class="col-md-6 col-xl-3">
+                <div class="card tah-surface-card border shadow-sm rounded-4 h-100 p-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <span class="badge bg-info-subtle text-info-emphasis">{{ event_type_labels.get(ev.event_type, 'Market Event') }}</span>
+                        <span class="small fw-semibold text-navy">{{ ev.event_date }}</span>
+                    </div>
+                    <h3 class="h6 fw-bold text-navy mb-2">{{ ev.title }}</h3>
+                    <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top small">
+                        <span class="text-muted text-capitalize">{{ ev.status }}</span>
+                        <a href="{{ url_for('tools.download_event_ics', event_id=ev.event_id) }}" class="text-decoration-none fw-semibold">
+                            <i class="fa-regular fa-calendar-plus me-1"></i>.ics
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card tah-surface-card border rounded-4 p-3 small text-muted">
+            No upcoming market calendar events have been published yet.
+            <a href="{{ url_for('tools.market_calendar') }}" class="fw-semibold text-decoration-none ms-1">Open Market Calendar</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Recently Viewed Applications (populated dynamically from browser localStorage) -->
+<section class="py-4 tah-section-surface d-none" id="recentlyViewedSection">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold text-navy mb-0"><i class="fa-solid fa-clock-rotate-left text-info me-2"></i>Recently Viewed Applications</h2>
+            <button type="button" id="clearRecentViewsBtn" class="btn btn-sm btn-link text-muted text-decoration-none">Clear</button>
+        </div>
+        <div id="recentlyViewedGrid"></div>
+    </div>
+</section>
+
+<!-- Featured Applications -->
+<section class="py-5 tah-section-surface">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+            <div>
+                <span class="text-uppercase fw-bold text-info small tracking-wide">Editor's Picks</span>
+                <h2 class="h2 fw-bold text-navy mb-1">Featured Applications</h2>
+                <p class="text-muted mb-0">Widely trusted trading platforms with direct official website and download links.</p>
+            </div>
+            <a href="{{ url_for('application.applications_list', sort='popular') }}" class="btn btn-outline-navy btn-sm fw-semibold rounded-pill px-3">
+                View All Featured <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for app in featured_apps %}
+            <div class="col-md-6 col-xl-4">
+                {% include 'partials/app_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Browse Categories -->
+<section class="py-5 tah-card-strip border-top border-bottom">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+            <div>
+                <span class="text-uppercase fw-bold text-info small">Explore By Market</span>
+                <h2 class="h2 fw-bold text-navy mb-1">Browse Categories</h2>
+                <p class="text-muted mb-0">Jump directly into stock brokers, forex terminals, crypto exchanges, options tools, algo platforms, or free learning resources.</p>
+            </div>
+            <a href="{{ url_for('category.categories_list') }}" class="btn btn-outline-navy btn-sm fw-semibold rounded-pill px-3">
+                All Categories <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for cat in categories %}
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ url_for('category.category_detail', slug=cat.slug) }}" class="card tah-category-card cat-accent-{{ cat.slug }} h-100 text-decoration-none border-0 shadow-sm">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="tah-cat-icon">
+                                <i class="{{ cat.category_icon }}"></i>
+                            </div>
+                            <span class="badge rounded-pill bg-navy-soft text-navy fw-semibold">
+                                {{ cat.app_count }} {{ 'App' if cat.app_count == 1 else 'Apps' }}
+                            </span>
+                        </div>
+                        <h3 class="h5 fw-bold text-navy mb-2">{{ cat.category_name }}</h3>
+                        <p class="text-muted small mb-3 flex-grow-1">{{ cat.category_description }}</p>
+                        <span class="small fw-semibold text-primary">
+                            Explore Category <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Mid-Page Advertisement Section (renders only when AdSense is configured) -->
+{% if adsense_enabled and adsense_publisher_id and 'XXXX' not in adsense_publisher_id and adsense_slots.get('infeed') and adsense_slot_enabled.get('infeed', True) %}
+<section class="py-3 tah-section-surface">
+    <div class="container">
+        {% set ad_slot_name = 'infeed' %}
+        {% include 'partials/ad_slot.html' %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Popular Applications -->
+<section class="py-5 tah-section-surface">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+            <div>
+                <span class="text-uppercase fw-bold text-info small">Most Searched</span>
+                <h2 class="h2 fw-bold text-navy mb-1">Popular Applications</h2>
+                <p class="text-muted mb-0">Frequently accessed brokers, charting terminals, and options analytics platforms.</p>
+            </div>
+            <a href="{{ url_for('application.applications_list', sort='popular') }}" class="btn btn-outline-navy btn-sm fw-semibold rounded-pill px-3">
+                Explore All Apps <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for app in popular_apps[:6] %}
+            <div class="col-md-6 col-xl-4">
+                {% include 'partials/app_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Recently Added Applications -->
+{% if recent_apps %}
+<section class="py-5 tah-card-strip border-top">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+            <div>
+                <span class="text-uppercase fw-bold text-info small">Latest Listings</span>
+                <h2 class="h2 fw-bold text-navy mb-1">Recently Added Applications</h2>
+                <p class="text-muted mb-0">Newly cataloged trading software, books, and research tools.</p>
+            </div>
+            <a href="{{ url_for('application.applications_list', sort='recent') }}" class="btn btn-outline-navy btn-sm fw-semibold rounded-pill px-3">
+                See Recently Added <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for app in recent_apps[:3] %}
+            <div class="col-md-6 col-xl-4">
+                {% include 'partials/app_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Why Choose TradeApps Hub? -->
+<section class="py-5 tah-why-section text-white">
+    <div class="container py-2">
+        <div class="text-center mb-5">
+            <span class="text-uppercase fw-bold text-info small">Built For Modern Traders</span>
+            <h2 class="h2 fw-bold mt-1">Why Choose TradeApps Hub?</h2>
+            <p class="text-white-50 mx-auto" style="max-width: 640px;">
+                Stop hunting across search results for authentic platform links. TradeApps Hub organizes every major trading tool cleanly in one place.
+            </p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="tah-feature-box h-100 p-4 rounded-4">
+                    <div class="tah-feature-icon mb-3"><i class="fa-solid fa-cubes"></i></div>
+                    <h3 class="h5 fw-bold">All Trading Applications in One Place</h3>
+                    <p class="text-white-50 small mb-0">Browse stock brokers, forex terminals, crypto exchanges, options tools, journals, and learning books from one hub.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="tah-feature-box h-100 p-4 rounded-4">
+                    <div class="tah-feature-icon mb-3"><i class="fa-solid fa-compass"></i></div>
+                    <h3 class="h5 fw-bold">Easy Application Discovery</h3>
+                    <p class="text-white-50 small mb-0">Typo-tolerant search, multi-filters, Platform Finder, side-by-side comparison, and Favorites help you choose fast.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="tah-feature-box h-100 p-4 rounded-4">
+                    <div class="tah-feature-icon mb-3"><i class="fa-solid fa-shield-check"></i></div>
+                    <h3 class="h5 fw-bold">Official Download Links</h3>
+                    <p class="text-white-50 small mb-0">We link directly to official websites, Google Play, Apple App Store, and official desktop portals — never third-party APKs or EXEs.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="tah-feature-box h-100 p-4 rounded-4">
+                    <div class="tah-feature-icon mb-3"><i class="fa-solid fa-unlock"></i></div>
+                    <h3 class="h5 fw-bold">100% Free Access</h3>
+                    <p class="text-white-50 small mb-0">No registration, paywalls, or account creation required to search, compare, or access official platform links.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="tah-feature-box h-100 p-4 rounded-4">
+                    <div class="tah-feature-icon mb-3"><i class="fa-solid fa-laptop-code"></i></div>
+                    <h3 class="h5 fw-bold">Multiple Platform Support</h3>
+                    <p class="text-white-50 small mb-0">Filter by Android, iOS, Windows, macOS, or Web terminals to find software that fits your exact trading setup.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

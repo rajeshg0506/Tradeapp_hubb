@@ -1,0 +1,63 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}User App Suggestions — {{ site_name }} Admin{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-navy mb-1">User Application Suggestions</h1>
+    <p class="text-muted small mb-0">Review community-submitted trading platforms and convert approved suggestions into listings.</p>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Suggested App</th>
+                    <th>Category &amp; Platforms</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sug in suggestions %}
+                <tr>
+                    <td>
+                        <div class="fw-bold text-navy">{{ sug.app_name }}</div>
+                        <a href="{{ sug.official_website }}" target="_blank" rel="noopener noreferrer" class="small text-decoration-none">{{ sug.official_website }}</a>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border">{{ sug.category_name }}</span>
+                        <div class="text-muted mt-1">{{ sug.platforms or 'Not specified' }}</div>
+                    </td>
+                    <td style="max-width: 300px;">{{ sug.description }}</td>
+                    <td>
+                        <span class="badge {% if sug.status == 'pending' %}bg-warning text-dark{% elif sug.status == 'approved' %}bg-success{% else %}bg-danger{% endif %} text-capitalize">
+                            {{ sug.status }}
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('admin.add_application', suggestion_id=sug.suggestion_id) }}" class="btn btn-sm btn-outline-info me-1">
+                            <i class="fa-solid fa-plus me-1"></i>Create App
+                        </a>
+                        <form method="post" class="d-inline-flex gap-1 align-items-center">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="suggestion_id" value="{{ sug.suggestion_id }}">
+                            <select name="status" class="form-select form-select-sm" style="width: auto;">
+                                <option value="pending" {% if sug.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="approved" {% if sug.status == 'approved' %}selected{% endif %}>Approved</option>
+                                <option value="rejected" {% if sug.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-navy">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center py-5 text-muted">No application suggestions received yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

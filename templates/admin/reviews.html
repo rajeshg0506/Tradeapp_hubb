@@ -1,0 +1,76 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Review Moderation — {{ site_name }} Admin{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-navy mb-1">Community Review Moderation</h1>
+    <p class="text-muted small mb-0">Approve, reject, or delete visitor reviews before they appear publicly.</p>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Application</th>
+                    <th>Author &amp; Rating</th>
+                    <th>Review</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rev in reviews %}
+                <tr>
+                    <td><a href="{{ url_for('application.application_detail', slug=rev.app_slug) }}" target="_blank" class="fw-bold text-navy text-decoration-none">{{ rev.app_name }}</a></td>
+                    <td>
+                        <div class="fw-semibold">{{ rev.author_name }}</div>
+                        <div class="text-muted">{{ rev.reviewer_email }}</div>
+                        <div>
+                            <span class="text-warning">{{ rev.rating }} / 5 Stars</span> &middot;
+                            {% if rev.email_verified %}
+                            <span class="text-success fw-semibold">Email Verified</span>
+                            {% else %}
+                            <span class="text-danger">Email Unverified</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td style="max-width: 340px;">
+                        <div class="fw-semibold">{{ rev.title }}</div>
+                        <div class="text-muted">{{ rev.review_text }}</div>
+                    </td>
+                    <td>
+                        <span class="badge {% if rev.status == 'approved' %}bg-success{% elif rev.status == 'pending' %}bg-warning text-dark{% else %}bg-danger{% endif %} text-capitalize">
+                            {{ rev.status }}
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <form method="post" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="review_id" value="{{ rev.review_id }}">
+                            <input type="hidden" name="action" value="approved">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
+                        </form>
+                        <form method="post" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="review_id" value="{{ rev.review_id }}">
+                            <input type="hidden" name="action" value="rejected">
+                            <button type="submit" class="btn btn-sm btn-outline-warning">Reject</button>
+                        </form>
+                        <form method="post" class="d-inline" onsubmit="return confirm('Delete this review?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="review_id" value="{{ rev.review_id }}">
+                            <input type="hidden" name="action" value="delete">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-regular fa-trash-can"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center py-5 text-muted">No reviews submitted yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

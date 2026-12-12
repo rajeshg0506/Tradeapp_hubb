@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us — {{ site_name }}{% endblock %}
+{% block meta_description %}Contact TradeApps Hub to suggest a trading application, submit a free educational book or document, report a broken official link, or send directory feedback.{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-5">
+    <div class="container">
+        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mb-2">Editorial &amp; Directory Desk</span>
+        <h1 class="display-6 fw-bold mb-2">Contact TradeApps Hub</h1>
+        <p class="text-white-75 mb-0" style="max-width: 700px;">
+            Submit an official trading platform, recommend a free educational resource, or flag an updated vendor download URL.
+        </p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                    <h2 class="h4 fw-bold text-navy mb-1">Send Us a Message</h2>
+                    <p class="text-muted small mb-4">Choose a topic below or fill in your message directly.</p>
+
+                    <div class="d-flex flex-wrap gap-2 mb-4" id="inquiryTypePills">
+                        {% for topic in [
+                            'Suggest a Trading App',
+                            'Submit Free Book / Document',
+                            'Report Updated Official Link',
+                            'Trademark / Publisher Request',
+                            'General Feedback'
+                        ] %}
+                        <button type="button" class="btn btn-sm btn-outline-navy rounded-pill inquiry-topic-btn" data-topic="{{ topic }}">
+                            {{ topic }}
+                        </button>
+                        {% endfor %}
+                    </div>
+
+                    <form method="post" action="{{ url_for('home.contact') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="contactName" class="form-label fw-semibold">Full Name</label>
+                                <input type="text" class="form-control" id="contactName" name="name" value="{{ form_data.get('name', '') }}" required minlength="2" maxlength="120" placeholder="Your name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contactEmail" class="form-label fw-semibold">Email Address</label>
+                                <input type="email" class="form-control" id="contactEmail" name="email" value="{{ form_data.get('email', '') }}" required maxlength="150" placeholder="you@example.com">
+                            </div>
+                            <div class="col-12">
+                                <label for="contactSubject" class="form-label fw-semibold">Subject</label>
+                                <input type="text" class="form-control" id="contactSubject" name="subject" value="{{ form_data.get('subject', '') }}" placeholder="e.g., Suggest a trading app / Link update" required minlength="3" maxlength="200">
+                            </div>
+                            <div class="col-12">
+                                <label for="contactMessage" class="form-label fw-semibold">Message</label>
+                                <textarea class="form-control" id="contactMessage" name="message" rows="5" required minlength="10" maxlength="3000" placeholder="Include official website URLs, supported platforms (Android, iOS, Windows, macOS, Web), or correction details...">{{ form_data.get('message', '') }}</textarea>
+                            </div>
+                            <div class="col-12 pt-2">
+                                <button type="submit" class="btn btn-navy btn-lg px-4 fw-semibold">
+                                    <i class="fa-regular fa-paper-plane me-2"></i>Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-5 d-flex flex-column gap-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h3 class="h5 fw-bold text-navy mb-3">Our 3-Step Link Review Process</h3>
+                    <div class="d-grid gap-3">
+                        <div class="d-flex gap-3">
+                            <span class="badge rounded-pill bg-info text-dark align-self-start px-2 py-1 fw-bold">1</span>
+                            <div>
+                                <div class="fw-semibold text-navy small">Official Domain Verification</div>
+                                <div class="small text-muted">We confirm the domain belongs directly to the software publisher or official regulator.</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <span class="badge rounded-pill bg-info text-dark align-self-start px-2 py-1 fw-bold">2</span>
+                            <div>
+                                <div class="fw-semibold text-navy small">Live HTTP Status Check</div>
+                                <div class="small text-muted">Every homepage and platform store/download link is checked before marking it Verified.</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <span class="badge rounded-pill bg-info text-dark align-self-start px-2 py-1 fw-bold">3</span>
+                            <div>
+                                <div class="fw-semibold text-navy small">No Third-Party Binaries</div>
+                                <div class="small text-muted">We reject unofficial APK mirrors, cracked books, or unauthorized file hosts.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h3 class="h5 fw-bold text-navy mb-3">What You Can Contact Us About</h3>
+                    <ul class="text-secondary small d-grid gap-2 mb-0">
+                        <li><strong>App Submissions:</strong> Share an official trading platform website for review.</li>
+                        <li><strong>Free Books &amp; Guides:</strong> Suggest open-access finance textbooks or official exchange/regulator documents.</li>
+                        <li><strong>Link Corrections:</strong> Report changed official download portals or broken links.</li>
+                        <li><strong>Trademark Inquiries:</strong> Brand owners requesting updates to listings or logos.</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-info border-0 shadow-sm rounded-4 p-4 mb-0">
+                    <h4 class="h6 fw-bold mb-2"><i class="fa-solid fa-circle-info me-2"></i>Important Scope Notice</h4>
+                    <p class="small mb-0">
+                        TradeApps Hub is an independent software directory and cannot assist with broker account support, KYC, deposits, or trading disputes. Please contact your respective broker or platform directly for account assistance.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const subjectInput = document.getElementById("contactSubject");
+    document.querySelectorAll(".inquiry-topic-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            if (subjectInput) {
+                subjectInput.value = btn.dataset.topic;
+                subjectInput.focus();
+            }
+            document.querySelectorAll(".inquiry-topic-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+        });
+    });
+});
+</script>
+{% endblock %}

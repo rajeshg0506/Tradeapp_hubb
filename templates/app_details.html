@@ -1,0 +1,565 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ app.app_name }} — Official Website &amp; Downloads | {{ site_name }}{% endblock %}
+{% block meta_description %}{{ app.description }}{% endblock %}
+{% block og_title %}{{ app.app_name }} — {{ site_name }}{% endblock %}
+{% block og_description %}{{ app.description }}{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": {{ app.app_name | tojson }},
+    "description": {{ app.description | tojson }},
+    "applicationCategory": {{ app.category_name | tojson }},
+    "operatingSystem": {{ (app.platforms | join(', ') or 'Web') | tojson }},
+    "url": {{ app.official_website | tojson }}{% if show_aggregate_rating %},
+    "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": {{ rating_breakdown.average }},
+        "reviewCount": {{ rating_breakdown.total }}
+    }{% endif %}
+}
+</script>
+{% endblock %}
+
+{% set platform_styles = {
+    'Android': {'icon': 'fa-brands fa-android', 'btn': 'btn-success', 'label': 'Download for Android'},
+    'iOS': {'icon': 'fa-brands fa-apple', 'btn': 'btn-dark', 'label': 'Download on App Store (iOS)'},
+    'Windows': {'icon': 'fa-brands fa-windows', 'btn': 'btn-primary', 'label': 'Download for Windows'},
+    'macOS': {'icon': 'fa-solid fa-laptop', 'btn': 'btn-secondary', 'label': 'Download for macOS'},
+    'Web': {'icon': 'fa-solid fa-globe', 'btn': 'btn-info text-dark', 'label': 'Open Official Web Platform'}
+} %}
+{% set vstat = app.display_verification_status|default(app.verification_status) %}
+
+{% block content %}
+<section class="tah-page-header text-white py-5" data-track-recent-id="{{ app.app_id }}" data-track-view-url="{{ url_for('application.api_track_view', app_id=app.app_id) }}">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}" class="text-info text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('category.category_detail', slug=app.category_slug) }}" class="text-info text-decoration-none">{{ app.category_name }}</a></li>
+                <li class="breadcrumb-item active text-white-50" aria-current="page">{{ app.app_name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4">
+                    <img src="{{ url_for('static', filename='images/logos/' ~ app.logo) }}"
+                         alt="{{ app.app_name }} logo"
+                         width="88" height="88"
+                         class="tah-detail-logo rounded-4 shadow-lg bg-white p-1">
+                    <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <a href="{{ url_for('category.category_detail', slug=app.category_slug) }}" class="badge rounded-pill bg-info text-dark text-decoration-none fw-semibold px-3 py-2">
+                                <i class="{{ app.category_icon }} me-1"></i>{{ app.category_name }}
+                            </a>
+                            {% for extra in app.extra_categories %}
+                            <a href="{{ url_for('category.category_detail', slug=extra.slug) }}" class="badge rounded-pill bg-white bg-opacity-10 text-white text-decoration-none px-3 py-2">
+                                {{ extra.category_name }}
+                            </a>
+                            {% endfor %}
+
+                            {% if vstat == 'verified' and app.is_verified_fresh %}
+                            <span class="badge tah-badge-verified px-3 py-2">
+                                <i class="fa-solid fa-circle-check me-1"></i>Verified Official Link
+                            </span>
+                            {% elif vstat == 'needs_reverification' %}
+                            <span class="badge tah-badge-review px-3 py-2">
+                                <i class="fa-solid fa-rotate me-1"></i>Needs re-verification
+                            </span>
+                            {% elif vstat == 'needs_review' %}
+                            <span class="badge tah-badge-review px-3 py-2">
+                                <i class="fa-solid fa-magnifying-glass me-1"></i>Needs Review
+                            </span>
+                            {% elif vstat == 'broken' %}
+                            <span class="badge tah-badge-broken px-3 py-2">
+                                <i class="fa-solid fa-link-slash me-1"></i>Link Issue Reported
+                            </span>
+                            {% elif vstat == 'pending' %}
+                            <span class="badge tah-badge-pending px-3 py-2">
+                                <i class="fa-regular fa-clock me-1"></i>Verification Pending
+                            </span>
+                            {% else %}
+                            <span class="badge tah-badge-unverified px-3 py-2">
+                                <i class="fa-solid fa-circle-exclamation me-1"></i>Unverified
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <h1 class="display-5 fw-bold mb-2">{{ app.app_name }}</h1>
+                        <p class="lead text-white-75 mb-1">{{ app.description }}</p>
+                        {% if app.last_verified_date %}
+                        <div class="small text-white-50">
+                            <i class="fa-regular fa-calendar-check me-1 text-info"></i>
+                            Last verified on {{ app.last_verified_date }}
+                            {% if app.official_source_url %}
+                            &middot; <a href="{{ app.official_source_url }}" target="_blank" rel="noopener noreferrer" class="text-info text-decoration-none">Official Source</a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5 text-lg-end">
+                <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+                    <a href="{{ app.official_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-info btn-lg fw-bold text-dark px-4 track-outbound-link" data-app-id="{{ app.app_id }}">
+                        <i class="fa-solid fa-arrow-up-right-from-square me-2"></i>Official Website
+                    </a>
+                    <button type="button"
+                            class="btn btn-outline-light btn-lg compare-toggle-btn"
+                            data-app-id="{{ app.app_id }}"
+                            data-app-name="{{ app.app_name }}"
+                            title="Add to Compare">
+                        <i class="fa-solid fa-code-compare me-1"></i><span>Compare</span>
+                    </button>
+                    <button type="button"
+                            class="btn btn-outline-light btn-lg favorite-toggle-btn"
+                            data-app-id="{{ app.app_id }}"
+                            data-app-name="{{ app.app_name }}">
+                        <i class="fa-regular fa-bookmark me-1"></i><span>Save</span>
+                    </button>
+                    <button type="button"
+                            class="btn btn-outline-light btn-lg share-app-btn"
+                            data-share-url="{{ site_url }}{{ url_for('application.application_detail', slug=app.slug) }}"
+                            data-share-title="{{ app.app_name }} on TradeApps Hub"
+                            aria-label="Share {{ app.app_name }}">
+                        <i class="fa-solid fa-share-nodes"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 tah-section-surface">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Left Main Column -->
+            <div class="col-lg-8">
+                <!-- Detailed Description -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 tah-surface-card mb-4">
+                    <h2 class="h4 fw-bold text-navy mb-3">Overview</h2>
+                    <p class="text-secondary mb-0 fs-6 lh-lg">
+                        {{ app.detailed_description or app.description }}
+                    </p>
+                </div>
+
+                <!-- Main Features -->
+                {% if features_list %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 tah-surface-card mb-4">
+                    <h2 class="h4 fw-bold text-navy mb-3">Key Features</h2>
+                    <ul class="list-unstyled d-grid gap-3 mb-0">
+                        {% for feat in features_list %}
+                        <li class="d-flex align-items-start gap-3">
+                            <span class="tah-check-circle flex-shrink-0"><i class="fa-solid fa-check"></i></span>
+                            <span class="text-secondary">{{ feat }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Advantages & Limitations -->
+                {% if advantages_list or limitations_list %}
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 tah-surface-card h-100">
+                            <h3 class="h5 fw-bold text-success mb-3"><i class="fa-solid fa-circle-plus me-2"></i>Advantages</h3>
+                            {% if advantages_list %}
+                            <ul class="small text-secondary d-grid gap-2 mb-0 ps-3">
+                                {% for adv in advantages_list %}
+                                <li>{{ adv }}</li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <p class="small text-muted fst-italic mb-0">Not yet verified</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 tah-surface-card h-100">
+                            <h3 class="h5 fw-bold text-warning-emphasis mb-3"><i class="fa-solid fa-circle-minus me-2"></i>Limitations</h3>
+                            {% if limitations_list %}
+                            <ul class="small text-secondary d-grid gap-2 mb-0 ps-3">
+                                {% for lim in limitations_list %}
+                                <li>{{ lim }}</li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <p class="small text-muted fst-italic mb-0">Not yet verified</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Official Download Options -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 tah-surface-card mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="h4 fw-bold text-navy mb-0">Official Download Links</h2>
+                        <span class="badge bg-light text-dark border">Direct Vendor Portals Only</span>
+                    </div>
+                    <p class="text-muted small mb-4">
+                        Select your operating system or platform below. Clicking a button opens the official download or web terminal page in a new tab.
+                    </p>
+
+                    {% if app.downloads %}
+                    <div class="row g-3">
+                        {% for dl in app.downloads %}
+                        {% set st = platform_styles.get(dl.platform, {'icon': 'fa-solid fa-download', 'btn': 'btn-navy', 'label': 'Download'}) %}
+                        <div class="col-sm-6">
+                            <a href="{{ dl.download_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn {{ st.btn }} btn-lg w-100 d-flex align-items-center justify-content-between px-4 py-3 rounded-3 fw-semibold shadow-sm track-outbound-link"
+                               data-app-id="{{ app.app_id }}">
+                                <span><i class="{{ st.icon }} me-2"></i>{{ st.label }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square small"></i>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-secondary mb-0">
+                        Access this platform directly via its <a href="{{ app.official_website }}" target="_blank" rel="noopener noreferrer" class="fw-bold">Official Website</a>.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Pricing & API Information -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 tah-surface-card mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="h4 fw-bold text-navy mb-0">Pricing, Capabilities &amp; API Access</h2>
+                        {% if app.fee_source_url %}
+                        <a href="{{ app.fee_source_url }}" target="_blank" rel="noopener noreferrer" class="small text-decoration-none">
+                            Fee Source <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <tbody>
+                                <tr>
+                                    <th class="text-muted small text-uppercase" style="width: 220px;">Pricing Model</th>
+                                    <td class="fw-semibold">{{ app.pricing_model or 'Not yet verified' }}</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted small text-uppercase">Brokerage Charges</th>
+                                    <td>
+                                        {% if app.brokerage_charges %}{{ app.brokerage_charges }}{% else %}<span class="text-muted fst-italic">Not yet verified</span>{% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted small text-uppercase">Account Opening Charges</th>
+                                    <td>
+                                        {% if app.account_opening_charges %}{{ app.account_opening_charges }}{% else %}<span class="text-muted fst-italic">Not yet verified</span>{% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted small text-uppercase">Annual Maintenance (AMC)</th>
+                                    <td>
+                                        {% if app.amc_charges %}{{ app.amc_charges }}{% else %}<span class="text-muted fst-italic">Not yet verified</span>{% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted small text-uppercase">Supported Markets</th>
+                                    <td>
+                                        {% if app.supported_markets %}{{ app.supported_markets }}{% else %}<span class="text-muted fst-italic">Not yet verified</span>{% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted small text-uppercase">Trading Segments</th>
+                                    <td>
+                                        {% if app.trading_segments %}{{ app.trading_segments }}{% else %}<span class="text-muted fst-italic">Not yet verified</span>{% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted small text-uppercase">Algo Trading Support</th>
+                                    <td>{{ 'Supported' if app.algo_support else 'No / Not listed' }}</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted small text-uppercase">API Documentation</th>
+                                    <td>
+                                        {% if app.api_available and app.api_docs_url %}
+                                        <a href="{{ app.api_docs_url }}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-decoration-none">
+                                            Official Developer API Docs <i class="fa-solid fa-arrow-up-right-from-square ms-1 small"></i>
+                                        </a>
+                                        {% elif app.api_available %}
+                                        <span class="badge bg-info-subtle text-info-emphasis">API Available (check official site for docs)</span>
+                                        {% else %}
+                                        <span class="text-muted fst-italic">Not listed</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- AdSense Placement (renders only when AdSense is configured) -->
+                {% set ad_slot_name = 'details' %}
+                {% include 'partials/ad_slot.html' %}
+
+                <!-- Important Notice -->
+                <div class="alert alert-warning border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h3 class="h6 fw-bold mb-2">
+                        <i class="fa-solid fa-shield-halved me-2"></i>Important Notice &amp; Regulatory Verification
+                    </h3>
+                    <p class="small mb-2">
+                        {{ app.important_notice or 'Always confirm the official domain name in your browser address bar before signing in or downloading software.' }}
+                    </p>
+                    <p class="small mb-2">
+                        <strong>Regulatory Status:</strong>
+                        {% if app.regulatory_info %}
+                            {{ app.regulatory_info }}
+                            {% if app.regulatory_source_url %}
+                            (<a href="{{ app.regulatory_source_url }}" target="_blank" rel="noopener noreferrer">Official Source</a>)
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted fst-italic">Not yet verified</span> — independently verify regulatory status on the provider's official website.
+                        {% endif %}
+                    </p>
+                    <p class="small text-muted mb-0">
+                        TradeApps Hub is an independent directory and is not affiliated with {{ app.app_name }}.
+                    </p>
+                </div>
+
+                <!-- Community Reviews (Email-Verified + Moderated) -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 tah-surface-card">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h2 class="h4 fw-bold text-navy mb-0">User Reviews ({{ rating_breakdown.total }})</h2>
+                            {% if rating_breakdown.total > 0 %}
+                            <div class="small text-muted">Average Rating: <strong>{{ rating_breakdown.average }} / 5.0</strong></div>
+                            {% endif %}
+                        </div>
+                        <span class="badge bg-light text-muted border">Email-Verified &amp; Moderated</span>
+                    </div>
+
+                    {% if rating_breakdown.total > 0 %}
+                    <div class="bg-light rounded-3 p-3 mb-4">
+                        {% for stars in [5, 4, 3, 2, 1] %}
+                        <div class="d-flex align-items-center gap-2 small mb-1">
+                            <span style="width: 52px;">{{ stars }} Stars</span>
+                            <div class="progress flex-grow-1" style="height: 8px;">
+                                <div class="progress-bar bg-warning" style="width: {{ rating_breakdown.percentages[stars] }}%;"></div>
+                            </div>
+                            <span class="text-muted" style="width: 28px; text-align: right;">{{ rating_breakdown.counts[stars] }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-grid gap-3 mb-4">
+                        {% for rev in reviews %}
+                        <div class="border rounded-3 p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong class="text-navy">{{ rev.title }}</strong>
+                                <span class="text-warning small">
+                                    {% for _ in range(rev.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                                </span>
+                            </div>
+                            <p class="small text-secondary mb-2">{{ rev.review_text }}</p>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <span class="text-muted" style="font-size: 0.75rem;">
+                                    By {{ rev.author_name }} &middot; Verified Email &middot; {{ rev.created_at }}
+                                </span>
+                                <form method="post" action="{{ url_for('application.vote_review_helpful', review_id=rev.review_id) }}" class="m-0">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3" style="font-size: 0.75rem;">
+                                        <i class="fa-regular fa-thumbs-up me-1"></i>Helpful ({{ rev.helpful_count or 0 }})
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-4">No verified, approved reviews yet. Submit one below (one review per email address).</p>
+                    {% endif %}
+
+                    <h3 class="h6 fw-bold text-navy mb-3">Write a Review</h3>
+                    <form method="post" action="{{ url_for('application.submit_app_review', slug=app.slug) }}" class="row g-3">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="form_rendered_at" value="{{ form_rendered_at }}">
+                        <!-- Honeypot anti-bot field -->
+                        <div class="d-none" aria-hidden="true">
+                            <label for="website_hp">Leave blank</label>
+                            <input type="text" id="website_hp" name="website_hp" tabindex="-1" autocomplete="off">
+                        </div>
+
+                        <div class="col-md-4">
+                            <input type="text" name="author_name" class="form-control form-control-sm" placeholder="Your Name *" required minlength="2" maxlength="100">
+                        </div>
+                        <div class="col-md-5">
+                            <input type="email" name="reviewer_email" class="form-control form-control-sm" placeholder="Email for verification link *" required maxlength="150">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="rating" class="form-select form-select-sm" required>
+                                <option value="5">5 / 5 Stars</option>
+                                <option value="4">4 / 5 Stars</option>
+                                <option value="3">3 / 5 Stars</option>
+                                <option value="2">2 / 5 Stars</option>
+                                <option value="1">1 / 5 Star</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <input type="text" name="title" class="form-control form-control-sm" placeholder="Short headline *" required minlength="3" maxlength="150">
+                        </div>
+                        <div class="col-12">
+                            <textarea name="review_text" class="form-control form-control-sm" rows="3" placeholder="Share pros, cons, or platform stability notes..." required minlength="10" maxlength="2000"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-sm btn-outline-navy fw-semibold">Submit Review (Email Verification Required)</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 tah-surface-card mb-4">
+                    <h3 class="h5 fw-bold text-navy mb-3">Verification &amp; Metadata</h3>
+                    <dl class="row small mb-0 gy-2">
+                        <dt class="col-5 text-muted">Publisher</dt>
+                        <dd class="col-7 fw-semibold text-navy mb-0">{{ app.publisher or 'Not yet verified' }}</dd>
+
+                        <dt class="col-5 text-muted">Primary Category</dt>
+                        <dd class="col-7 fw-semibold text-navy mb-0">{{ app.category_name }}</dd>
+
+                        <dt class="col-5 text-muted">Pricing Model</dt>
+                        <dd class="col-7 fw-semibold text-navy mb-0">{{ app.pricing_model or 'Not yet verified' }}</dd>
+
+                        <dt class="col-5 text-muted">Market Region</dt>
+                        <dd class="col-7 fw-semibold text-navy mb-0">{{ app.region or 'Global' }}</dd>
+
+                        <dt class="col-5 text-muted">Supported OS</dt>
+                        <dd class="col-7 mb-0">
+                            {% for plat in app.platforms %}
+                            <span class="badge tah-platform-badge mb-1">{{ plat }}</span>
+                            {% else %}
+                            <span class="badge tah-platform-badge">Web</span>
+                            {% endfor %}
+                        </dd>
+
+                        <dt class="col-5 text-muted">Link Status</dt>
+                        <dd class="col-7 fw-semibold mb-0 text-capitalize">
+                            {% if vstat == 'needs_reverification' %}
+                                Needs re-verification
+                            {% else %}
+                                {{ vstat | replace('_', ' ') }}
+                            {% endif %}
+                        </dd>
+
+                        <dt class="col-5 text-muted">Last Verified</dt>
+                        <dd class="col-7 mb-0">
+                            {% if app.last_verified_date %}
+                                {{ app.last_verified_date }}
+                            {% else %}
+                                <span class="text-muted fst-italic">Not yet verified</span>
+                            {% endif %}
+                        </dd>
+
+                        <dt class="col-5 text-muted">Official Source</dt>
+                        <dd class="col-7 mb-0 text-break">
+                            <a href="{{ app.official_source_url or app.official_website }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                                {{ app.official_source_url or app.official_website }}
+                            </a>
+                        </dd>
+
+                        {% if app.fee_source_url %}
+                        <dt class="col-5 text-muted">Fee Source</dt>
+                        <dd class="col-7 mb-0 text-break">
+                            <a href="{{ app.fee_source_url }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">{{ app.fee_source_url }}</a>
+                        </dd>
+                        {% endif %}
+
+                        {% if app.regulatory_source_url %}
+                        <dt class="col-5 text-muted">Reg. Source</dt>
+                        <dd class="col-7 mb-0 text-break">
+                            <a href="{{ app.regulatory_source_url }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">{{ app.regulatory_source_url }}</a>
+                        </dd>
+                        {% endif %}
+                    </dl>
+                </div>
+
+                <!-- Report Broken Link / Incorrect Info Card -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-navy text-white">
+                    <h3 class="h6 fw-bold text-info mb-2"><i class="fa-solid fa-flag me-2"></i>Report Broken Link or Error</h3>
+                    <p class="small text-white-50 mb-3">Spot a dead download URL, outdated fee, or incorrect detail? Report it directly to our verification queue.</p>
+                    <button type="button" class="btn btn-outline-info btn-sm fw-semibold w-100" data-bs-toggle="modal" data-bs-target="#reportIssueModal">
+                        Report Incorrect Information
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Similar Applications -->
+        {% if related_apps %}
+        <div class="mt-5 pt-4 border-top">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <span class="text-uppercase fw-bold text-info small">Alternatives &amp; Companion Tools</span>
+                    <h2 class="h3 fw-bold text-navy mb-0">Similar Applications</h2>
+                </div>
+                <a href="{{ url_for('category.category_detail', slug=app.category_slug) }}" class="btn btn-outline-navy btn-sm rounded-pill px-3">
+                    View All in {{ app.category_name }}
+                </a>
+            </div>
+            <div class="row g-4">
+                {% for app in related_apps %}
+                <div class="col-md-6 col-xl-3">
+                    {% include 'partials/app_card.html' %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Report Issue Modal -->
+<div class="modal fade" id="reportIssueModal" tabindex="-1" aria-labelledby="reportIssueModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold text-navy" id="reportIssueModalLabel">Report Issue for {{ app.app_name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{{ url_for('application.report_app_issue', slug=app.slug) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body d-grid gap-3">
+                    <div>
+                        <label for="issueType" class="form-label small fw-semibold">Issue Type</label>
+                        <select class="form-select" id="issueType" name="issue_type">
+                            <option value="Broken Link">Broken / Dead Link (404)</option>
+                            <option value="Updated Official URL">Updated Official URL</option>
+                            <option value="Incorrect Pricing / Features">Incorrect Pricing or Features</option>
+                            <option value="Security / Phishing Concern">Security / Impersonation Concern</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="reportedUrl" class="form-label small fw-semibold">Affected URL (Optional)</label>
+                        <input type="url" class="form-control" id="reportedUrl" name="reported_url" value="{{ app.official_website }}">
+                    </div>
+                    <div>
+                        <label for="issueDetails" class="form-label small fw-semibold">Details *</label>
+                        <textarea class="form-control" id="issueDetails" name="details" rows="3" required minlength="10" placeholder="Describe what is broken or needs correction..."></textarea>
+                    </div>
+                    <div>
+                        <label for="reporterEmail" class="form-label small fw-semibold">Your Email (Optional)</label>
+                        <input type="email" class="form-control" id="reporterEmail" name="reporter_email" placeholder="you@example.com">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-navy fw-semibold">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Suggest a Trading Application — {{ site_name }}{% endblock %}
+{% block meta_description %}Submit an official trading application, platform, or free educational resource to be reviewed and added to TradeApps Hub.{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-5">
+    <div class="container">
+        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mb-2">Community Submissions</span>
+        <h1 class="display-6 fw-bold mb-2">Suggest a Trading Application</h1>
+        <p class="text-white-75 mb-0" style="max-width: 700px;">
+            Submit legitimate trading platforms, tools, or free official learning books. All submissions are verified manually by our team before publishing.
+        </p>
+    </div>
+</section>
+
+<section class="py-5 tah-section-surface">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 tah-surface-card">
+                    <form method="post" action="{{ url_for('home.suggest_app') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="sugName" class="form-label fw-semibold">Application / Resource Name *</label>
+                                <input type="text" class="form-control" id="sugName" name="app_name" value="{{ form_data.get('app_name', '') }}" required minlength="2" maxlength="150">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="sugCat" class="form-label fw-semibold">Category *</label>
+                                <select class="form-select" id="sugCat" name="category_name" required>
+                                    <option value="">Select category...</option>
+                                    {% for cat in categories %}
+                                    <option value="{{ cat.category_name }}" {% if form_data.get('category_name') == cat.category_name %}selected{% endif %}>{{ cat.category_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="sugUrl" class="form-label fw-semibold">Official Website URL *</label>
+                                <input type="url" class="form-control" id="sugUrl" name="official_website" value="{{ form_data.get('official_website', '') }}" placeholder="https://..." required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold d-block">Supported Platforms</label>
+                                <div class="d-flex flex-wrap gap-3">
+                                    {% for plat in platforms %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="platforms" value="{{ plat }}" id="sugPlat{{ plat }}"
+                                               {% if plat in form_data.get('platforms', []) %}checked{% endif %}>
+                                        <label class="form-check-label small" for="sugPlat{{ plat }}">{{ plat }}</label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label for="sugDesc" class="form-label fw-semibold">Description &amp; Notes *</label>
+                                <textarea class="form-control" id="sugDesc" name="description" rows="4" required minlength="15" maxlength="2000" placeholder="Describe what the application or educational resource offers...">{{ form_data.get('description', '') }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label for="sugEmail" class="form-label fw-semibold">Your Email (Optional)</label>
+                                <input type="email" class="form-control" id="sugEmail" name="submitter_email" value="{{ form_data.get('submitter_email', '') }}" placeholder="Optional, if we need clarification">
+                            </div>
+                            <div class="col-12 pt-2">
+                                <button type="submit" class="btn btn-navy btn-lg px-5 fw-semibold">
+                                    <i class="fa-regular fa-paper-plane me-2"></i>Submit Suggestion
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

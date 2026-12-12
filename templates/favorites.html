@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Saved Favorites — {{ site_name }}{% endblock %}
+{% block meta_description %}View your saved favorite trading applications stored locally in your browser.{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mb-2">Browser Saved List</span>
+                <h1 class="display-6 fw-bold mb-1">Your Favorite Trading Apps</h1>
+                <p class="text-white-75 mb-0">Saved locally in your browser — no account or sign-in required.</p>
+            </div>
+            <button type="button" id="clearFavoritesBtn" class="btn btn-outline-light btn-sm rounded-pill px-3 d-none">
+                <i class="fa-regular fa-trash-can me-1"></i>Clear All Favorites
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div id="favoritesContainer">
+            <div class="text-center py-5">
+                <div class="spinner-border text-info" role="status">
+                    <span class="visually-hidden">Loading favorites...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

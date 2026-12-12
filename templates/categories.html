@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Trading App Categories — {{ site_name }}{% endblock %}
+{% block meta_description %}Browse all trading application categories including Stock Market Trading, Forex, Cryptocurrency, Options, Analysis Tools, Algorithmic, Desktop, and Trading Journals.{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-5">
+    <div class="container">
+        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mb-2">Directory Categories</span>
+        <h1 class="display-6 fw-bold mb-2">Explore Trading App Categories</h1>
+        <p class="text-white-75 mb-0" style="max-width: 700px;">
+            Choose a market or workflow below to discover verified trading platforms, charting terminals, and analytics tools.
+        </p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            {% for cat in categories %}
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ url_for('category.category_detail', slug=cat.slug) }}" class="card tah-category-card h-100 text-decoration-none border-0 shadow-sm">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="tah-cat-icon">
+                                <i class="{{ cat.category_icon }}"></i>
+                            </div>
+                            <span class="badge rounded-pill bg-navy-soft text-navy fw-semibold">
+                                {{ cat.app_count }} {{ 'App' if cat.app_count == 1 else 'Apps' }}
+                            </span>
+                        </div>
+                        <h2 class="h5 fw-bold text-navy mb-2">{{ cat.category_name }}</h2>
+                        <p class="text-muted small mb-3 flex-grow-1">{{ cat.category_description }}</p>
+                        <span class="small fw-semibold text-primary">
+                            Browse Applications <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="mt-5">
+            {% set ad_slot_name = 'infeed' %}
+            {% set ad_label = 'Categories Page Placement' %}
+            {% include 'partials/ad_slot.html' %}
+        </div>
+    </div>
+</section>
+{% endblock %}

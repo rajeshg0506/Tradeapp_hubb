@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Compare Trading Platforms Side-by-Side — {{ site_name }}{% endblock %}
+{% block meta_description %}Compare up to 4 trading applications side-by-side across brokerage charges, AMC, markets, charting, algo support, APIs, mobile/desktop apps, and regulatory verification.{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-5">
+    <div class="container">
+        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mb-2">Side-by-Side Comparison</span>
+        <h1 class="display-6 fw-bold mb-2">Compare Up to 4 Trading Applications</h1>
+        <p class="text-white-75 mb-0" style="max-width: 760px;">
+            Evaluate charges, supported markets, charting, algo capabilities, API access, mobile &amp; desktop availability, and regulatory notes. Unverified fields display <strong>Not yet verified</strong>.
+        </p>
+    </div>
+</section>
+
+<section class="py-5 tah-section-surface">
+    <div class="container">
+        <!-- Manual Picker Form (4 slots) -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 tah-surface-card">
+            <form id="comparePickerForm" class="row g-3 align-items-end">
+                {% for idx in range(4) %}
+                <div class="col-sm-6 col-lg-3">
+                    <label for="compareSlot{{ idx }}" class="form-label small fw-bold text-uppercase text-muted">Platform {{ idx + 1 }}</label>
+                    <select class="form-select compare-slot-select" id="compareSlot{{ idx }}">
+                        <option value="">— Select an app —</option>
+                        {% for item in all_apps %}
+                        <option value="{{ item.app_id }}" {% if compared_apps|length > idx and compared_apps[idx].app_id == item.app_id %}selected{% endif %}>
+                            {{ item.app_name }} ({{ item.category_name }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endfor %}
+                <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-3 pt-2">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="highlightDiffSwitch">
+                        <label class="form-check-label small fw-semibold" for="highlightDiffSwitch">Highlight differences only</label>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-navy fw-semibold px-4">
+                            <i class="fa-solid fa-code-compare me-1"></i>Compare Selected
+                        </button>
+                        <button type="button" id="resetCompareBtn" class="btn btn-outline-secondary">Reset</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {% if compared_apps %}
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden tah-surface-card mb-4">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0 tah-compare-table" id="compareMatrixTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 210px;">Comparison Criteria</th>
+                            {% for app in compared_apps %}
+                            <th class="text-center p-3" style="min-width: 220px;">
+                                <img src="{{ url_for('static', filename='images/logos/' ~ app.logo) }}" alt="{{ app.app_name }}" width="48" height="48" class="rounded-3 mb-2 shadow-sm">
+                                <div class="h6 fw-bold text-navy mb-1">
+                                    <a href="{{ url_for('application.application_detail', slug=app.slug) }}" class="text-decoration-none text-navy">{{ app.app_name }}</a>
+                                </div>
+                                <div class="small text-muted">{{ app.publisher or 'Not yet verified' }}</div>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set rows = [
+                            ('Category', 'category_name'),
+                            ('Pricing Model', 'pricing_model'),
+                            ('Brokerage Charges', 'brokerage_charges'),
+                            ('Account Opening Charges', 'account_opening_charges'),
+                            ('Annual Maintenance (AMC)', 'amc_charges'),
+                            ('Supported Markets', 'supported_markets'),
+                            ('Trading Segments', 'trading_segments'),
+                            ('Charting Features', 'charting_features'),
+                            ('Technical Indicators', 'technical_indicators'),
+                            ('Customer Support', 'customer_support'),
+                            ('Regulatory Verification', 'regulatory_info')
+                        ] %}
+                        {% for label, field in rows %}
+                        <tr class="compare-row">
+                            <th class="bg-light text-navy small text-uppercase">{{ label }}</th>
+                            {% for app in compared_apps %}
+                            <td class="text-center small compare-cell">
+                                {% if app.get(field) %}
+                                    {{ app.get(field) }}
+                                {% else %}
+                                    <span class="text-muted fst-italic">Not yet verified</span>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+
+                        <tr class="compare-row">
+                            <th class="bg-light text-navy small text-uppercase">Algo Trading Support</th>
+                            {% for app in compared_apps %}
+                            <td class="text-center small compare-cell">
+                                {% if app.algo_support %}<span class="badge bg-success-subtle text-success">Supported</span>{% else %}<span class="text-muted">No / Not listed</span>{% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+
+                        <tr class="compare-row">
+                            <th class="bg-light text-navy small text-uppercase">API Availability</th>
+                            {% for app in compared_apps %}
+                            <td class="text-center small compare-cell">
+                                {% if app.api_available %}
+                                <span class="badge bg-info-subtle text-info-emphasis">Available</span>
+                                {% if app.api_docs_url %}
+                                <div class="mt-1"><a href="{{ app.api_docs_url }}" target="_blank" rel="noopener noreferrer" class="small">API Docs</a></div>
+                                {% endif %}
+                                {% else %}
+                                <span class="text-muted">No / Not verified</span>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+
+                        <tr class="compare-row">
+                            <th class="bg-light text-navy small text-uppercase">Mobile App Availability</th>
+                            {% for app in compared_apps %}
+                            <td class="text-center small compare-cell">
+                                {% set mob = [] %}
+                                {% if 'Android' in app.platforms %}{% set _ = mob.append('Android') %}{% endif %}
+                                {% if 'iOS' in app.platforms %}{% set _ = mob.append('iOS') %}{% endif %}
+                                {{ mob|join(', ') if mob else 'Web / Not listed' }}
+                            </td>
+                            {% endfor %}
+                        </tr>
+
+                        <tr class="compare-row">
+                            <th class="bg-light text-navy small text-uppercase">Desktop App Availability</th>
+                            {% for app in compared_apps %}
+                            <td class="text-center small compare-cell">
+                                {% set desk = [] %}
+                                {% if 'Windows' in app.platforms %}{% set _ = desk.append('Windows') %}{% endif %}
+                                {% if 'macOS' in app.platforms %}{% set _ = desk.append('macOS') %}{% endif %}
+                                {{ desk|join(', ') if desk else 'Web only' }}
+                            </td>
+                            {% endfor %}
+                        </tr>
+
+                        <tr class="compare-row">
+                            <th class="bg-light text-navy small text-uppercase">Verification Status</th>
+                            {% for app in compared_apps %}
+                            <td class="text-center small compare-cell text-capitalize">
+                                {% set vstat = app.display_verification_status|default(app.verification_status) %}
+                                {% if vstat == 'needs_reverification' %}
+                                    Needs re-verification
+                                {% else %}
+                                    {{ vstat | replace('_', ' ') }}
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+
+                        <tr>
+                            <th class="bg-light text-navy small text-uppercase">Official Access</th>
+                            {% for app in compared_apps %}
+                            <td class="text-center">
+                                <div class="d-grid gap-2">
+                                    <a href="{{ app.official_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-navy fw-semibold">
+                                        Official Website <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                                    </a>
+                                    <a href="{{ app.primary_download_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-navy fw-semibold">
+                                        Official Download
+                                    </a>
+                                </div>
+                            </td>
+                            {% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5 px-3 tah-surface-card rounded-4 shadow-sm border mb-4">
+            <div class="tah-empty-icon mx-auto mb-3"><i class="fa-solid fa-code-compare fs-2 text-info"></i></div>
+            <h2 class="h5 fw-bold text-navy mb-2">Pick up to 4 Apps to Compare</h2>
+            <p class="text-muted mb-4">Choose applications from the dropdowns above—or click the compare icon on any card in the directory.</p>
+            <a href="{{ url_for('application.applications_list') }}" class="btn btn-navy px-4">Browse All Apps</a>
+        </div>
+        {% endif %}
+
+        <!-- Comparison History (saved in browser localStorage) -->
+        <div id="compareHistorySection" class="d-none">
+            <div class="card border-0 shadow-sm rounded-4 p-4 tah-surface-card">
+                <h3 class="h6 fw-bold text-navy mb-2"><i class="fa-solid fa-clock-rotate-left text-info me-2"></i>Recent Comparisons</h3>
+                <div id="compareHistoryList" class="d-flex flex-wrap gap-2"></div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

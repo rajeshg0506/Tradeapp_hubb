@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Pivot Point Calculator — Classic, Fibonacci &amp; Camarilla | {{ site_name }}{% endblock %}
+{% block meta_description %}Compute Classic, Fibonacci, and Camarilla pivot support and resistance levels from prior High, Low, and Close prices. Estimate only.{% endblock %}
+{% block extra_head %}
+<script type="application/ld+json">{{ tool_json_ld | safe }}</script>
+{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-2">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('tools.tools_index') }}" class="text-info text-decoration-none">Tools</a></li>
+                <li class="breadcrumb-item active text-white-50">Pivot Point Calculator</li>
+            </ol>
+        </nav>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <h1 class="h2 fw-bold mb-0">Pivot Point Calculator</h1>
+            <span class="badge bg-info text-dark">Estimate Only</span>
+        </div>
+        <p class="text-white-75 small mb-0 mt-1">Compare Classic, Fibonacci, and Camarilla intraday support and resistance levels side by side.</p>
+    </div>
+</section>
+
+<section class="py-5 tah-section-surface">
+    <div class="container">
+        <div class="card tah-surface-card border shadow-sm rounded-4 p-4 mb-4">
+            <form id="pivotCalcForm" class="row g-3 align-items-end" novalidate>
+                <div class="col-md-3">
+                    <label for="pivotHigh" class="form-label small fw-bold">Prior High</label>
+                    <input type="number" class="form-control" id="pivotHigh" min="0.01" max="1000000000" step="0.05" value="22650" required>
+                </div>
+                <div class="col-md-3">
+                    <label for="pivotLow" class="form-label small fw-bold">Prior Low</label>
+                    <input type="number" class="form-control" id="pivotLow" min="0.01" max="1000000000" step="0.05" value="22410" required>
+                </div>
+                <div class="col-md-3">
+                    <label for="pivotClose" class="form-label small fw-bold">Prior Close</label>
+                    <input type="number" class="form-control" id="pivotClose" min="0.01" max="1000000000" step="0.05" value="22580" required>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-navy w-100 fw-semibold">Calculate Pivots</button>
+                </div>
+                <div class="col-12">
+                    <div id="pivotError" class="alert alert-danger small py-2 mb-0 d-none" role="alert"></div>
+                </div>
+            </form>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card tah-surface-card border shadow-sm rounded-4 p-4 h-100">
+                    <h2 class="h6 fw-bold text-navy mb-3">Classic Pivots</h2>
+                    <table class="table table-sm small mb-0" id="pivotClassicTable"><tbody></tbody></table>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card tah-surface-card border shadow-sm rounded-4 p-4 h-100">
+                    <h2 class="h6 fw-bold text-navy mb-3">Fibonacci Pivots</h2>
+                    <table class="table table-sm small mb-0" id="pivotFibTable"><tbody></tbody></table>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card tah-surface-card border shadow-sm rounded-4 p-4 h-100">
+                    <h2 class="h6 fw-bold text-navy mb-3">Camarilla Pivots</h2>
+                    <table class="table table-sm small mb-0" id="pivotCamTable"><tbody></tbody></table>
+                </div>
+            </div>
+        </div>
+        {% include 'partials/tool_disclaimer.html' %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/calculators.js') }}" defer></script>
+{% endblock %}

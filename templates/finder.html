@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}Trading Platform Finder — {{ site_name }}{% endblock %}
+{% block meta_description %}Answer a few questions about your trading experience, preferred market, budget, OS, and API needs to find compatible trading apps with transparent feature matching.{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-5">
+    <div class="container">
+        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mb-2">
+            <i class="fa-solid fa-sliders me-1"></i>Transparent Feature Matcher
+        </span>
+        <h1 class="display-6 fw-bold mb-2">Find the Right Trading Platform</h1>
+        <p class="text-white-75 mb-0" style="max-width: 740px;">
+            Filter and rank applications from our catalog based on your experience, operating system, budget, API requirements, and market focus. Informational tool only — not financial advice.
+        </p>
+    </div>
+</section>
+
+<section class="py-5 tah-section-surface">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 tah-surface-card sticky-lg-top" style="top: 86px;">
+                    <h2 class="h5 fw-bold text-navy mb-3">Your Requirements</h2>
+                    <form method="post" action="{{ url_for('application.platform_finder') }}">
+                        <div class="mb-3">
+                            <label for="finderExp" class="form-label fw-semibold small">Trading Experience</label>
+                            <select class="form-select" id="finderExp" name="experience">
+                                <option value="beginner" {% if criteria.experience == 'beginner' %}selected{% endif %}>Beginner</option>
+                                <option value="intermediate" {% if criteria.experience == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                                <option value="advanced" {% if criteria.experience == 'advanced' %}selected{% endif %}>Advanced / Quant</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="finderCat" class="form-label fw-semibold small">Preferred Category</label>
+                            <select class="form-select" id="finderCat" name="category">
+                                <option value="">Any Category</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.slug }}" {% if criteria.category == cat.slug %}selected{% endif %}>{{ cat.category_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="finderPlatform" class="form-label fw-semibold small">Operating System / Platform</label>
+                            <select class="form-select" id="finderPlatform" name="platform">
+                                <option value="">Any Platform</option>
+                                {% for plat in platforms %}
+                                <option value="{{ plat }}" {% if criteria.platform == plat %}selected{% endif %}>{{ plat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="finderBudget" class="form-label fw-semibold small">Budget Preference</label>
+                            <select class="form-select" id="finderBudget" name="budget">
+                                <option value="any" {% if criteria.budget == 'any' %}selected{% endif %}>Any Pricing Model</option>
+                                <option value="free" {% if criteria.budget == 'free' %}selected{% endif %}>100% Free Only</option>
+                                <option value="freemium" {% if criteria.budget == 'freemium' %}selected{% endif %}>Free / Freemium / Discount Broker</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="finderMarket" class="form-label fw-semibold small">Preferred Market / Region</label>
+                            <select class="form-select" id="finderMarket" name="market">
+                                <option value="">Any Market</option>
+                                {% for reg in regions %}
+                                <option value="{{ reg }}" {% if criteria.market == reg %}selected{% endif %}>{{ reg }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="finderApi" class="form-label fw-semibold small">API Requirement</label>
+                            <select class="form-select" id="finderApi" name="api_need">
+                                <option value="not_needed" {% if criteria.api_need == 'not_needed' %}selected{% endif %}>Not Needed</option>
+                                <option value="nice_to_have" {% if criteria.api_need == 'nice_to_have' %}selected{% endif %}>Nice to Have</option>
+                                <option value="required" {% if criteria.api_need == 'required' %}selected{% endif %}>API Required</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold small d-block">Required Features</label>
+                            {% for key, label in [
+                                ('charting', 'Advanced Charting'),
+                                ('options', 'Options Analytics & Payoffs'),
+                                ('screener', 'Stock Scanners & Screeners'),
+                                ('algo', 'Algorithmic Trading'),
+                                ('backtesting', 'Strategy Backtesting'),
+                                ('journaling', 'Trade Journaling'),
+                                ('learning', 'Books & Learning Guides')
+                            ] %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="features" value="{{ key }}" id="feat_{{ key }}"
+                                       {% if key in criteria.features %}checked{% endif %}>
+                                <label class="form-check-label small" for="feat_{{ key }}">{{ label }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-navy btn-lg fw-semibold">
+                                <i class="fa-solid fa-magnifying-glass-chart me-2"></i>Find Matching Apps
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                {% if recommendations is none %}
+                <div class="card border-0 shadow-sm rounded-4 p-5 text-center tah-surface-card">
+                    <div class="tah-empty-icon mx-auto mb-3">
+                        <i class="fa-solid fa-sliders fs-2 text-info"></i>
+                    </div>
+                    <h2 class="h4 fw-bold text-navy mb-2">Configure Your Preferences</h2>
+                    <p class="text-muted mx-auto mb-4" style="max-width: 520px;">
+                        Select your experience level, preferred category, operating system, budget, and required capabilities on the left to see transparent feature-matched platforms with their official sources and limitations.
+                    </p>
+                    <div class="alert alert-light border small text-start mx-auto mb-0" style="max-width: 560px;">
+                        <strong>How matching works:</strong> Results are scored deterministically from verified catalog attributes (supported OS, pricing model, API availability, market coverage, and listed features). TradeApps Hub never provides personalized investment advice or profit guarantees.
+                    </div>
+                </div>
+                {% elif recommendations %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h4 fw-bold text-navy mb-0">Recommended Matches ({{ recommendations|length }})</h2>
+                    <span class="badge bg-info text-dark">Ranked by Feature Compatibility</span>
+                </div>
+
+                <div class="d-grid gap-4">
+                    {% for rec in recommendations %}
+                    {% set app = rec.app %}
+                    <div class="card border-0 shadow-sm rounded-4 p-4 tah-surface-card cat-accent-{{ app.category_slug }}">
+                        <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="{{ url_for('static', filename='images/logos/' ~ app.logo) }}" alt="{{ app.app_name }}" width="56" height="56" class="tah-app-logo">
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <h3 class="h5 fw-bold mb-0">
+                                            <a href="{{ url_for('application.application_detail', slug=app.slug) }}" class="text-decoration-none text-navy">{{ app.app_name }}</a>
+                                        </h3>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle fw-bold">
+                                            {{ rec.match_pct }}% Match
+                                        </span>
+                                    </div>
+                                    <div class="small text-muted">{{ app.category_name }} &middot; {{ app.pricing_model }} &middot; {{ app.region }}</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start gap-2 flex-shrink-0">
+                                <a href="{{ url_for('application.application_detail', slug=app.slug) }}" class="btn btn-sm btn-outline-navy fw-semibold">Details</a>
+                                <a href="{{ app.primary_download_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-navy fw-semibold">Official Link</a>
+                            </div>
+                        </div>
+
+                        <p class="small text-secondary mb-3">{{ app.description }}</p>
+
+                        <div class="row g-3 small">
+                            <div class="col-md-6">
+                                <div class="fw-bold text-navy mb-1"><i class="fa-solid fa-circle-check text-success me-1"></i>Why It Matches</div>
+                                <ul class="mb-0 ps-3 text-secondary">
+                                    {% for reason in rec.reasons %}
+                                    <li>{{ reason }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="fw-bold text-navy mb-1"><i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>Important Limitations</div>
+                                <ul class="mb-0 ps-3 text-secondary">
+                                    {% for lim in rec.limitations[:3] %}
+                                    <li>{{ lim }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top small">
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for tag in rec.compatibility %}
+                                <span class="badge tah-platform-badge">{{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                            <span class="text-muted">
+                                Source: <a href="{{ rec.source_url }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">{{ rec.source_url }}</a>
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="card border-0 shadow-sm rounded-4 p-5 text-center tah-surface-card">
+                    <h2 class="h5 fw-bold text-navy mb-2">No Exact Matches Found</h2>
+                    <p class="text-muted mb-3">No application met every strict constraint (such as OS + API Required). Try relaxing one filter like Operating System or API Requirement.</p>
+                    <a href="{{ url_for('application.platform_finder') }}" class="btn btn-navy">Reset Finder</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

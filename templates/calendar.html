@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Economic &amp; Market Calendar — RBI Dates, F&amp;O Expiry &amp; Holidays | {{ site_name }}{% endblock %}
+{% block meta_description %}Track scheduled RBI Monetary Policy dates, F&amp;O expiry dates, NSE/BSE market holidays, and corporate results dates with official sources and .ics calendar downloads.{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2">
+            <div>
+                <h1 class="display-6 fw-bold mb-2">Economic &amp; Market Calendar</h1>
+                <p class="text-white-75 mb-0">Filter RBI policy dates, F&amp;O expiries, market holidays, and results announcements. Export individual dates to .ics.</p>
+            </div>
+            <span class="badge bg-info text-dark px-3 py-2 rounded-pill fw-semibold">{{ events | length }} Event{{ '' if events | length == 1 else 's' }}</span>
+        </div>
+    </div>
+</section>
+
+<section class="py-4 tah-section-surface">
+    <div class="container">
+        <!-- Filters -->
+        <div class="card tah-surface-card border shadow-sm rounded-4 p-3 p-md-4 mb-4">
+            <form method="get" action="{{ url_for('tools.market_calendar') }}" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="calType" class="form-label small fw-bold text-uppercase text-muted">Event Type</label>
+                    <select id="calType" name="type" class="form-select">
+                        <option value="">All Event Types</option>
+                        {% for et in event_types %}
+                        <option value="{{ et }}" {% if selected_type == et %}selected{% endif %}>{{ event_type_labels.get(et, et) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="calMonth" class="form-label small fw-bold text-uppercase text-muted">Month</label>
+                    <input type="month" id="calMonth" name="month" class="form-control" value="{{ selected_month }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="calStatus" class="form-label small fw-bold text-uppercase text-muted">Status</label>
+                    <select id="calStatus" name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        {% for st in event_statuses %}
+                        <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st | title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-navy flex-grow-1 fw-semibold">Filter</button>
+                    {% if selected_type or selected_month or selected_status %}
+                    <a href="{{ url_for('tools.market_calendar') }}" class="btn btn-outline-secondary" title="Clear filters" aria-label="Clear filters">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        {% if events %}
+        <div class="card tah-surface-card border shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Event Title</th>
+                            <th>Exchange / Body</th>
+                            <th>Status</th>
+                            <th>Source</th>
+                            <th class="text-end">Calendar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ev in events %}
+                        <tr>
+                            <td class="fw-semibold text-nowrap">{{ ev.event_date }}</td>
+                            <td><span class="badge bg-info-subtle text-info-emphasis">{{ event_type_labels.get(ev.event_type, ev.event_type) }}</span></td>
+                            <td>
+                                <div class="fw-bold text-navy">{{ ev.title }}</div>
+                                {% if ev.description %}
+                                <div class="small text-muted">{{ ev.description }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="small">{{ ev.exchange or 'Not yet available' }}</td>
+                            <td>
+                                {% if ev.status == 'cancelled' %}
+                                <span class="badge bg-danger-subtle text-danger-emphasis">Cancelled</span>
+                                {% elif ev.status == 'tentative' %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis">Tentative</span>
+                                {% elif ev.status == 'completed' %}
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">Completed</span>
+                                {% else %}
+                                <span class="badge bg-success-subtle text-success-emphasis">Scheduled</span>
+                                {% endif %}
+                            </td>
+                            <td class="small">
+                                {% if ev.source_url %}
+                                <a href="{{ ev.source_url }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">Official Source</a>
+                                {% else %}
+                                <span class="text-muted">Not yet available</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ url_for('tools.download_event_ics', event_id=ev.event_id) }}" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                                    <i class="fa-regular fa-calendar-plus me-1"></i>Download .ics
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="card tah-surface-card border rounded-4 p-5 text-center">
+            <div class="fs-2 text-muted mb-2"><i class="fa-regular fa-calendar-xmark"></i></div>
+            <h2 class="h5 fw-bold text-navy">No Market Events Found</h2>
+            <p class="text-muted small mb-0">
+                No calendar events match the current filter criteria or none have been published yet.
+            </p>
+        </div>
+        {% endif %}
+
+        {% include 'partials/tool_disclaimer.html' %}
+    </div>
+</section>
+{% endblock %}

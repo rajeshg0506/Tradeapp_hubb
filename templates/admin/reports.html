@@ -1,0 +1,69 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Broken Link Reports — {{ site_name }} Admin{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-navy mb-1">Broken Link &amp; Error Reports</h1>
+    <p class="text-muted small mb-0">Review user-submitted reports and flag affected applications for verification.</p>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Application</th>
+                    <th>Issue Type &amp; URL</th>
+                    <th>Details</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rep in reports %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('application.application_detail', slug=rep.app_slug) }}" target="_blank" class="fw-bold text-navy text-decoration-none">{{ rep.app_name }}</a>
+                        <div class="text-muted">{{ rep.created_at }}</div>
+                    </td>
+                    <td>
+                        <span class="badge bg-danger-subtle text-danger">{{ rep.issue_type }}</span>
+                        <div class="text-muted text-break mt-1" style="max-width: 240px;">{{ rep.reported_url or '—' }}</div>
+                    </td>
+                    <td style="max-width: 280px;">
+                        {{ rep.details }}
+                        {% if rep.reporter_email %}<div class="text-muted mt-1">From: {{ rep.reporter_email }}</div>{% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {% if rep.status == 'open' %}bg-warning text-dark{% elif rep.status == 'resolved' %}bg-success{% else %}bg-secondary{% endif %} text-capitalize">
+                            {{ rep.status }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <form method="post" class="d-inline-flex gap-1 align-items-center">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="report_id" value="{{ rep.report_id }}">
+                            <input type="hidden" name="app_id" value="{{ rep.app_id }}">
+                            <select name="status" class="form-select form-select-sm" style="width: auto;">
+                                <option value="open" {% if rep.status == 'open' %}selected{% endif %}>Open</option>
+                                <option value="resolved" {% if rep.status == 'resolved' %}selected{% endif %}>Resolved</option>
+                                <option value="dismissed" {% if rep.status == 'dismissed' %}selected{% endif %}>Dismissed</option>
+                            </select>
+                            <select name="flag_app_status" class="form-select form-select-sm" style="width: auto;">
+                                <option value="">Keep app status</option>
+                                <option value="needs_review">Flag Needs Review</option>
+                                <option value="broken">Mark App Broken</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-navy">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center py-5 text-muted">No broken link reports submitted yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

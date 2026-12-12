@@ -1,0 +1,49 @@
+{% if applications %}
+<div class="row g-4">
+    {% for app in applications %}
+    <div class="col-md-6 col-xl-4">
+        {% include 'partials/app_card.html' %}
+    </div>
+    {% endfor %}
+</div>
+
+{% if pagination and pagination.total_pages > 1 %}
+<nav aria-label="Applications pagination" class="mt-4 pt-2">
+    <ul class="pagination justify-content-center flex-wrap gap-1">
+        <li class="page-item {% if pagination.page <= 1 %}disabled{% endif %}">
+            <a class="page-link rounded-3 tah-page-link" href="?page={{ pagination.page - 1 }}" data-page="{{ pagination.page - 1 }}">
+                <i class="fa-solid fa-chevron-left"></i>
+            </a>
+        </li>
+        {% for p in range(1, pagination.total_pages + 1) %}
+        <li class="page-item {% if p == pagination.page %}active{% endif %}">
+            <a class="page-link rounded-3 tah-page-link" href="?page={{ p }}" data-page="{{ p }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+        <li class="page-item {% if pagination.page >= pagination.total_pages %}disabled{% endif %}">
+            <a class="page-link rounded-3 tah-page-link" href="?page={{ pagination.page + 1 }}" data-page="{{ pagination.page + 1 }}">
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% else %}
+<div class="text-center py-5 px-3 tah-surface-card rounded-4 shadow-sm border">
+    <div class="tah-empty-icon mx-auto mb-3">
+        <i class="fa-solid fa-magnifying-glass-minus fs-2 text-info"></i>
+    </div>
+    <h3 class="h5 fw-bold text-navy mb-2">No Trading Applications Found</h3>
+    <p class="text-muted mb-4 mx-auto" style="max-width: 480px;">
+        We couldn't find any applications matching your current search or combined filters. Try clearing filters or use our Platform Finder.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="{{ url_for('application.applications_list') }}" class="btn btn-navy px-4">
+            <i class="fa-solid fa-rotate-left me-2"></i>Reset All Filters
+        </a>
+        <a href="{{ url_for('application.platform_finder') }}" class="btn btn-outline-navy px-4">
+            <i class="fa-solid fa-sliders me-2"></i>Open Platform Finder
+        </a>
+    </div>
+</div>
+{% endif %}

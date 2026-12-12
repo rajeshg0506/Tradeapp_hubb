@@ -1,0 +1,3 @@
+tax_type,asset_class,holding_period_months,rate_pct,annual_exemption,effective_from,source_url,notes,is_active
+STCG,Listed Equity / Equity-Oriented Mutual Funds (STT Paid),12,,,YYYY-MM-DD,https://www.incometax.gov.in,Fill verified STCG tax rate % from Income Tax Act / Finance Act,1
+LTCG,Listed Equity / Equity-Oriented Mutual Funds (STT Paid),12,,,YYYY-MM-DD,https://www.incometax.gov.in,Fill verified LTCG rate % and annual exemption threshold from Income Tax Act,1

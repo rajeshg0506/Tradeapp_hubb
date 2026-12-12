@@ -1,0 +1,292 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}{{ 'Edit' if is_edit else 'Add' }} Application — {{ site_name }} Admin{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-navy mb-1">{{ 'Edit Application' if is_edit else 'Add New Application' }}</h1>
+        <p class="text-muted small mb-0">All URLs are validated before saving. Setting Verified requires explicit manual source confirmation.</p>
+    </div>
+    <a href="{{ url_for('admin.applications') }}" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left me-1"></i>Back to Applications
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+    <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <label for="app_name" class="form-label fw-semibold">Application Name *</label>
+                <input type="text" class="form-control" id="app_name" name="app_name" value="{{ form_app.get('app_name', '') }}" required maxlength="150">
+            </div>
+
+            <div class="col-md-6">
+                <label for="category_id" class="form-label fw-semibold">Primary Category *</label>
+                <select class="form-select" id="category_id" name="category_id" required>
+                    <option value="">Select category...</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.category_id }}" {% if form_app.get('category_id') == cat.category_id %}selected{% endif %}>
+                        {{ cat.category_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-semibold">Additional Categories (Optional)</label>
+                <div class="d-flex flex-wrap gap-3">
+                    {% for cat in categories %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="extra_categories" value="{{ cat.category_id }}" id="extraCat{{ cat.category_id }}"
+                               {% if cat.category_id in form_app.get('extra_category_ids', []) %}checked{% endif %}>
+                        <label class="form-check-label small" for="extraCat{{ cat.category_id }}">{{ cat.category_name }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label for="publisher" class="form-label fw-semibold">Publisher / Company</label>
+                <input type="text" class="form-control" id="publisher" name="publisher" value="{{ form_app.get('publisher', '') or '' }}" maxlength="150">
+            </div>
+
+            <div class="col-md-4">
+                <label for="pricing_model" class="form-label fw-semibold">Pricing Model</label>
+                <select class="form-select" id="pricing_model" name="pricing_model">
+                    {% for pm in pricing_models %}
+                    <option value="{{ pm }}" {% if form_app.get('pricing_model', 'Free') == pm %}selected{% endif %}>{{ pm }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label for="region" class="form-label fw-semibold">Primary Market / Region</label>
+                <select class="form-select" id="region" name="region">
+                    {% for reg in regions %}
+                    <option value="{{ reg }}" {% if form_app.get('region', 'Global') == reg %}selected{% endif %}>{{ reg }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12">
+                <label for="description" class="form-label fw-semibold">Short Description *</label>
+                <textarea class="form-control" id="description" name="description" rows="2" required minlength="10">{{ form_app.get('description', '') }}</textarea>
+            </div>
+
+            <div class="col-12">
+                <label for="detailed_description" class="form-label fw-semibold">Detailed Description</label>
+                <textarea class="form-control" id="detailed_description" name="detailed_description" rows="3">{{ form_app.get('detailed_description', '') or '' }}</textarea>
+            </div>
+
+            <div class="col-md-4">
+                <label for="features" class="form-label fw-semibold">Main Features (one per line)</label>
+                <textarea class="form-control" id="features" name="features" rows="4">{{ form_app.get('features', '') or '' }}</textarea>
+            </div>
+
+            <div class="col-md-4">
+                <label for="advantages" class="form-label fw-semibold">Advantages (one per line)</label>
+                <textarea class="form-control" id="advantages" name="advantages" rows="4">{{ form_app.get('advantages', '') or '' }}</textarea>
+            </div>
+
+            <div class="col-md-4">
+                <label for="limitations" class="form-label fw-semibold">Limitations (one per line)</label>
+                <textarea class="form-control" id="limitations" name="limitations" rows="4">{{ form_app.get('limitations', '') or '' }}</textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label for="official_website" class="form-label fw-semibold">Official Website URL *</label>
+                <div class="input-group">
+                    <input type="url" class="form-control" id="official_website" name="official_website" value="{{ form_app.get('official_website', '') }}" placeholder="https://example.com" required>
+                    <button type="button" class="btn btn-outline-info check-url-btn" data-target="official_website">
+                        <i class="fa-solid fa-check-double me-1"></i>Verify Link
+                    </button>
+                </div>
+                <div class="form-text url-status-msg" id="status_official_website"></div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="official_source_url" class="form-label fw-semibold">Official Source Reference URL</label>
+                <input type="url" class="form-control" id="official_source_url" name="official_source_url" value="{{ form_app.get('official_source_url', '') or '' }}" placeholder="https://...">
+            </div>
+
+            <div class="col-md-6">
+                <label for="fee_source_url" class="form-label fw-semibold">Fee Schedule Source URL</label>
+                <input type="url" class="form-control" id="fee_source_url" name="fee_source_url" value="{{ form_app.get('fee_source_url', '') or '' }}" placeholder="https://.../pricing">
+            </div>
+
+            <div class="col-md-6">
+                <label for="regulatory_source_url" class="form-label fw-semibold">Regulatory Lookup Source URL</label>
+                <input type="url" class="form-control" id="regulatory_source_url" name="regulatory_source_url" value="{{ form_app.get('regulatory_source_url', '') or '' }}" placeholder="https://...">
+            </div>
+
+            <div class="col-md-6">
+                <label for="logo_file" class="form-label fw-semibold">Application Logo (PNG/JPG/WEBP/SVG)</label>
+                <input type="file" class="form-control" id="logo_file" name="logo_file" accept=".png,.jpg,.jpeg,.webp,.svg">
+                {% if is_edit and form_app.get('logo') %}
+                <div class="d-flex align-items-center gap-2 mt-2">
+                    <img src="{{ url_for('static', filename='images/logos/' ~ form_app.get('logo')) }}" width="32" height="32" class="rounded border">
+                    <small class="text-muted">Current: {{ form_app.get('logo') }}</small>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label for="api_docs_url" class="form-label fw-semibold">Official API Documentation URL</label>
+                <input type="url" class="form-control" id="api_docs_url" name="api_docs_url" value="{{ form_app.get('api_docs_url', '') or '' }}" placeholder="https://...">
+            </div>
+
+            <!-- Comparison & Capability Metadata -->
+            <div class="col-12"><hr><h2 class="h5 fw-bold text-navy mb-2">Comparison &amp; Capability Details</h2></div>
+
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Brokerage Charges</label>
+                <input type="text" class="form-control" name="brokerage_charges" value="{{ form_app.get('brokerage_charges', '') or '' }}" placeholder="Leave blank if unverified">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Account Opening Charges</label>
+                <input type="text" class="form-control" name="account_opening_charges" value="{{ form_app.get('account_opening_charges', '') or '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Annual Maintenance Charges (AMC)</label>
+                <input type="text" class="form-control" name="amc_charges" value="{{ form_app.get('amc_charges', '') or '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Supported Markets</label>
+                <input type="text" class="form-control" name="supported_markets" value="{{ form_app.get('supported_markets', '') or '' }}" placeholder="e.g., India (NSE, BSE, MCX)">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Trading Segments</label>
+                <input type="text" class="form-control" name="trading_segments" value="{{ form_app.get('trading_segments', '') or '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Charting Features</label>
+                <input type="text" class="form-control" name="charting_features" value="{{ form_app.get('charting_features', '') or '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Technical Indicators</label>
+                <input type="text" class="form-control" name="technical_indicators" value="{{ form_app.get('technical_indicators', '') or '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Customer Support Channels</label>
+                <input type="text" class="form-control" name="customer_support" value="{{ form_app.get('customer_support', '') or '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Regulatory Information</label>
+                <input type="text" class="form-control" name="regulatory_info" value="{{ form_app.get('regulatory_info', '') or '' }}">
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-4">
+                {% for field, label in [
+                    ('api_available', 'API Available'),
+                    ('algo_support', 'Algo Trading Support'),
+                    ('is_broker', 'Registered Broker'),
+                    ('beginner_friendly', 'Beginner-Friendly'),
+                    ('open_source', 'Open-Source'),
+                    ('featured', 'Feature on Homepage')
+                ] %}
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="sw_{{ field }}" name="{{ field }}" {% if form_app.get(field) %}checked{% endif %}>
+                    <label class="form-check-label small fw-semibold" for="sw_{{ field }}">{{ label }}</label>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Platform Download Links -->
+            <div class="col-12">
+                <hr>
+                <h2 class="h5 fw-bold text-navy mb-2">Platform-Specific Official Download Links</h2>
+                <div class="row g-3">
+                    {% for plat in platforms %}
+                    <div class="col-md-6">
+                        <label for="download_{{ plat }}" class="form-label fw-semibold small">{{ plat }} Official Download / Portal URL</label>
+                        <div class="input-group">
+                            <input type="url" class="form-control" id="download_{{ plat }}" name="download_{{ plat }}"
+                                   value="{{ form_app.get('downloads', {}).get(plat, '') }}" placeholder="https://...">
+                            <button type="button" class="btn btn-outline-secondary check-url-btn" data-target="download_{{ plat }}">Check</button>
+                        </div>
+                        <div class="form-text url-status-msg" id="status_download_{{ plat }}"></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Verification & Notice -->
+            <div class="col-12"><hr></div>
+            <div class="col-md-4">
+                <label for="verification_status" class="form-label fw-semibold">Verification Status</label>
+                <select class="form-select" id="verification_status" name="verification_status">
+                    {% for st in statuses %}
+                    <option value="{{ st }}" {% if form_app.get('verification_status', 'pending') == st %}selected{% endif %}>
+                        {{ st | replace('_', ' ') | capitalize }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" value="1" id="confirm_verified" name="confirm_verified"
+                           {% if form_app.get('verification_status') == 'verified' %}checked{% endif %}>
+                    <label class="form-check-label small" for="confirm_verified">
+                        I have manually verified the official source and download links.
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label for="verification_expiry" class="form-label fw-semibold">Verification Expiry Date</label>
+                <input type="date" class="form-control" id="verification_expiry" name="verification_expiry" value="{{ form_app.get('verification_expiry') or '' }}">
+            </div>
+            <div class="col-md-4">
+                <label for="verification_notes" class="form-label fw-semibold">Verification Notes</label>
+                <input type="text" class="form-control" id="verification_notes" name="verification_notes" value="{{ form_app.get('verification_notes') or '' }}">
+            </div>
+            <div class="col-12">
+                <label for="important_notice" class="form-label fw-semibold">Important Notice</label>
+                <textarea class="form-control" id="important_notice" name="important_notice" rows="2">{{ form_app.get('important_notice', '') or '' }}</textarea>
+            </div>
+
+            <div class="col-12 pt-3 border-top">
+                <button type="submit" class="btn btn-navy btn-lg px-5 fw-semibold">
+                    <i class="fa-solid fa-floppy-disk me-2"></i>{{ 'Save Changes' if is_edit else 'Create Application' }}
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const csrfToken = "{{ csrf_token() }}";
+    document.querySelectorAll(".check-url-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            const targetId = btn.dataset.target;
+            const input = document.getElementById(targetId);
+            const msgEl = document.getElementById("status_" + targetId);
+            const url = (input.value || "").trim();
+            if (!url) {
+                msgEl.innerHTML = '<span class="text-warning">Enter a URL first.</span>';
+                return;
+            }
+            msgEl.innerHTML = '<span class="text-info">Checking live link...</span>';
+            try {
+                const resp = await fetch("{{ url_for('admin.verify_url_ajax') }}", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+                    body: JSON.stringify({ url })
+                });
+                const data = await resp.json();
+                if (data.reachable) {
+                    msgEl.innerHTML = `<span class="text-success fw-semibold">Reachable (HTTP ${data.status_code})</span>`;
+                } else {
+                    msgEl.innerHTML = `<span class="text-danger fw-semibold">Check failed: ${data.error || data.status_code}</span>`;
+                }
+            } catch (err) {
+                msgEl.innerHTML = '<span class="text-danger">Unable to check link right now.</span>';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

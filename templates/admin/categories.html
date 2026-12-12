@@ -1,0 +1,81 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Manage Categories — {{ site_name }} Admin{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-navy mb-1">Manage Categories</h1>
+    <p class="text-muted small mb-0">Add new categories or edit category names, descriptions, and Font Awesome icons.</p>
+</div>
+
+<div class="row g-4">
+    <!-- Add New Category -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <h2 class="h5 fw-bold text-navy mb-3">Add Category</h2>
+            <form method="post" action="{{ url_for('admin.categories') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="create">
+                <div class="mb-3">
+                    <label for="catName" class="form-label fw-semibold small">Category Name *</label>
+                    <input type="text" class="form-control" id="catName" name="category_name" required maxlength="120">
+                </div>
+                <div class="mb-3">
+                    <label for="catIcon" class="form-label fw-semibold small">Font Awesome Icon Class</label>
+                    <input type="text" class="form-control" id="catIcon" name="category_icon" value="fa-solid fa-chart-line" required>
+                </div>
+                <div class="mb-3">
+                    <label for="catDesc" class="form-label fw-semibold small">Description *</label>
+                    <textarea class="form-control" id="catDesc" name="category_description" rows="3" required></textarea>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-navy fw-semibold">
+                        <i class="fa-solid fa-plus me-1"></i>Add Category
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Existing Categories -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <h2 class="h5 fw-bold text-navy mb-3">Existing Categories ({{ categories|length }})</h2>
+            <div class="d-grid gap-3">
+                {% for cat in categories %}
+                <div class="border rounded-3 p-3">
+                    <form method="post" action="{{ url_for('admin.categories') }}" class="row g-2 align-items-center">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="update">
+                        <input type="hidden" name="category_id" value="{{ cat.category_id }}">
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted mb-1">Name ({{ cat.app_count }} apps)</label>
+                            <input type="text" class="form-control form-control-sm" name="category_name" value="{{ cat.category_name }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted mb-1">Icon</label>
+                            <input type="text" class="form-control form-control-sm" name="category_icon" value="{{ cat.category_icon }}" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small text-muted mb-1">Description</label>
+                            <input type="text" class="form-control form-control-sm" name="category_description" value="{{ cat.category_description }}" required>
+                        </div>
+                        <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+                            <button type="submit" class="btn btn-sm btn-outline-navy">Save</button>
+                        </div>
+                    </form>
+                    {% if cat.app_count == 0 %}
+                    <form method="post" action="{{ url_for('admin.categories') }}" class="mt-2 text-end" onsubmit="return confirm('Delete category {{ cat.category_name }}?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="category_id" value="{{ cat.category_id }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete Unused Category</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

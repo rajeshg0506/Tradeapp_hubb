@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Equity Capital Gains Tax Estimator — STCG &amp; LTCG | {{ site_name }}{% endblock %}
+{% block meta_description %}Estimate Short-Term (STCG) and Long-Term (LTCG) equity capital gains tax using dated, admin-configurable tax rate schedules. Estimate only.{% endblock %}
+{% block extra_head %}
+<script type="application/ld+json">{{ tool_json_ld | safe }}</script>
+{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-2">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('tools.tools_index') }}" class="text-info text-decoration-none">Tools</a></li>
+                <li class="breadcrumb-item active text-white-50">Equity Tax Estimator</li>
+            </ol>
+        </nav>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <h1 class="h2 fw-bold mb-0">Equity Capital Gains Tax Estimator</h1>
+            <span class="badge bg-info text-dark">Estimate Only</span>
+        </div>
+        <p class="text-white-75 small mb-0 mt-1">Classify short-term vs long-term gains and estimate tax from dated admin-configured tax rules.</p>
+    </div>
+</section>
+
+<section class="py-5 tah-section-surface">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card tah-surface-card border shadow-sm rounded-4 p-4">
+                    <h2 class="h5 fw-bold text-navy mb-3">Transaction Summary</h2>
+                    <form id="taxCalcForm"
+                          data-stcg-rate="{{ stcg_rule.rate_pct if stcg_rule and stcg_rule.rate_pct is not none else '' }}"
+                          data-ltcg-rate="{{ ltcg_rule.rate_pct if ltcg_rule and ltcg_rule.rate_pct is not none else '' }}"
+                          data-ltcg-exemption="{{ ltcg_rule.annual_exemption if ltcg_rule and ltcg_rule.annual_exemption is not none else '0' }}"
+                          data-ltcg-months="{{ ltcg_rule.holding_period_months if ltcg_rule else '12' }}"
+                          novalidate>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="taxBuy" class="form-label small fw-bold">Total Purchase Value (INR)</label>
+                                <input type="number" class="form-control" id="taxBuy" min="0" max="1000000000000" step="100" value="200000" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="taxSell" class="form-label small fw-bold">Total Sale Value (INR)</label>
+                                <input type="number" class="form-control" id="taxSell" min="0" max="1000000000000" step="100" value="350000" required>
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label for="taxMonths" class="form-label small fw-bold">Holding Period (Months)</label>
+                                <input type="number" class="form-control" id="taxMonths" min="0" max="1200" step="1" value="14" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="taxCustomRate" class="form-label small fw-bold">Tax Rate % (Rule or Custom)</label>
+                                <input type="number" class="form-control" id="taxCustomRate" min="0" max="100" step="0.1" placeholder="Enter rate % if unconfigured">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="taxCustomExemption" class="form-label small fw-bold">LTCG Annual Exemption (INR)</label>
+                                <input type="number" class="form-control" id="taxCustomExemption" min="0" max="1000000000" step="1000" value="{{ ltcg_rule.annual_exemption if ltcg_rule and ltcg_rule.annual_exemption is not none else '0' }}">
+                            </div>
+                        </div>
+                        <div id="taxRuleHint" class="small text-muted mb-3"></div>
+                        <div id="taxError" class="alert alert-danger small py-2 d-none" role="alert"></div>
+                        <button type="submit" class="btn btn-navy w-100 fw-semibold">Estimate Tax</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card tah-surface-card border shadow-sm rounded-4 p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold text-navy mb-0">Tax Breakdown (Estimate Only)</h2>
+                        <span class="badge bg-info-subtle text-info-emphasis" id="taxOutCategory">-</span>
+                    </div>
+                    <div class="row g-3 mb-4 text-center">
+                        <div class="col-6"><div class="p-3 rounded-3 border bg-light"><div class="small text-muted">Gross Gain / Loss</div><div class="h5 fw-bold text-navy mb-0" id="taxOutGross">-</div></div></div>
+                        <div class="col-6"><div class="p-3 rounded-3 border bg-light"><div class="small text-muted">Exemption Applied</div><div class="h5 fw-bold text-success mb-0" id="taxOutExempt">-</div></div></div>
+                        <div class="col-6"><div class="p-3 rounded-3 border bg-light"><div class="small text-muted">Estimated Tax (Excl. Cess)</div><div class="h5 fw-bold text-danger mb-0" id="taxOutEstimated">-</div></div></div>
+                        <div class="col-6"><div class="p-3 rounded-3 border bg-light"><div class="small text-muted">Net Gain After Tax</div><div class="h5 fw-bold text-primary mb-0" id="taxOutNet">-</div></div></div>
+                    </div>
+
+                    <h3 class="h6 fw-bold text-navy mb-2">Dated Admin Tax Config</h3>
+                    <div class="table-responsive">
+                        <table class="table table-sm small align-middle mb-0">
+                            <thead><tr><th>Type</th><th>Min Holding</th><th>Rate %</th><th>Effective</th><th>Source</th></tr></thead>
+                            <tbody>
+                                {% for rule in tax_rules %}
+                                <tr>
+                                    <td class="fw-semibold">{{ rule.tax_type }}</td>
+                                    <td>{{ rule.holding_period_months }}m</td>
+                                    <td>{% if rule.rate_pct is not none %}{{ rule.rate_pct }}%{% else %}<span class="text-muted">Not yet available</span>{% endif %}</td>
+                                    <td class="text-muted">{{ rule.effective_from or 'Not yet available' }}</td>
+                                    <td>
+                                        {% if rule.source_url %}
+                                        <a href="{{ rule.source_url }}" target="_blank" rel="noopener noreferrer">Official</a>
+                                        {% else %}
+                                        <span class="text-muted">Not yet available</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% include 'partials/tool_disclaimer.html' %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/calculators.js') }}" defer></script>
+{% endblock %}

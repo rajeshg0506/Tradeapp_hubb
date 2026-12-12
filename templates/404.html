@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ error_code|default(404) }} — {{ error_title|default('Page Not Found') }} | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 text-center">
+                <div class="card border-0 shadow-sm rounded-4 p-5 bg-white">
+                    <div class="display-1 fw-bold text-info mb-2">{{ error_code|default(404) }}</div>
+                    <h1 class="h3 fw-bold text-navy mb-3">{{ error_title|default('Page Not Found') }}</h1>
+                    <p class="text-muted mb-4">
+                        The trading application or page you are looking for could not be found. It may have been moved or the URL may be mistyped.
+                    </p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <a href="{{ url_for('home.index') }}" class="btn btn-navy px-4">
+                            <i class="fa-solid fa-house me-2"></i>Back to Home
+                        </a>
+                        <a href="{{ url_for('application.applications_list') }}" class="btn btn-outline-navy px-4">
+                            <i class="fa-solid fa-grid-2 me-2"></i>Browse All Apps
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

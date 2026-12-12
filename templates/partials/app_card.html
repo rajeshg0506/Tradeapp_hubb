@@ -1,0 +1,152 @@
+{% set platform_icons = {
+    'Android': 'fa-brands fa-android text-success',
+    'iOS': 'fa-brands fa-apple',
+    'Windows': 'fa-brands fa-windows text-primary',
+    'macOS': 'fa-solid fa-laptop text-secondary',
+    'Web': 'fa-solid fa-globe text-info'
+} %}
+{% set pricing_styles = {
+    'Free': 'bg-success-subtle text-success border-success-subtle',
+    'Freemium': 'bg-info-subtle text-info-emphasis border-info-subtle',
+    'Discount Broker': 'bg-primary-subtle text-primary-emphasis border-primary-subtle',
+    'Full-Service Broker': 'bg-secondary-subtle text-secondary-emphasis border-secondary-subtle',
+    'Subscription': 'bg-warning-subtle text-warning-emphasis border-warning-subtle'
+} %}
+<article class="card tah-app-card cat-accent-{{ app.category_slug }} h-100 border-0 shadow-sm">
+    <div class="card-body d-flex flex-column p-4">
+        <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                <img src="{{ url_for('static', filename='images/logos/' ~ app.logo) }}"
+                     alt="{{ app.app_name }} logo"
+                     class="tah-app-logo flex-shrink-0"
+                     width="56" height="56" loading="lazy">
+                <div class="min-w-0">
+                    <h3 class="h5 fw-bold mb-0 text-truncate">
+                        <a href="{{ url_for('application.application_detail', slug=app.slug) }}" class="text-decoration-none text-navy">
+                            {{ app.app_name }}
+                        </a>
+                    </h3>
+                    {% if app.publisher %}
+                    <div class="text-muted text-truncate tah-publisher-line mb-1">{{ app.publisher }}</div>
+                    {% endif %}
+                    <a href="{{ url_for('category.category_detail', slug=app.category_slug) }}" class="badge rounded-pill tah-category-pill text-decoration-none">
+                        {{ app.category_name }}
+                    </a>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button"
+                        class="btn btn-sm btn-light rounded-circle tah-icon-btn compare-toggle-btn"
+                        data-app-id="{{ app.app_id }}"
+                        data-app-name="{{ app.app_name }}"
+                        title="Add to Compare (up to 4)"
+                        aria-label="Compare {{ app.app_name }}">
+                    <i class="fa-solid fa-code-compare"></i>
+                </button>
+                <button type="button"
+                        class="btn btn-sm btn-light rounded-circle tah-icon-btn favorite-toggle-btn"
+                        data-app-id="{{ app.app_id }}"
+                        data-app-name="{{ app.app_name }}"
+                        title="Save to Favorites"
+                        aria-label="Save {{ app.app_name }} to favorites">
+                    <i class="fa-regular fa-bookmark"></i>
+                </button>
+                <button type="button"
+                        class="btn btn-sm btn-light rounded-circle tah-icon-btn share-app-btn"
+                        data-share-url="{{ site_url }}{{ url_for('application.application_detail', slug=app.slug) }}"
+                        data-share-title="{{ app.app_name }} on TradeApps Hub"
+                        title="Share Application"
+                        aria-label="Share {{ app.app_name }}">
+                    <i class="fa-solid fa-share-nodes"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="mb-2 d-flex flex-wrap align-items-center gap-1">
+            {% set vstat = app.display_verification_status|default(app.verification_status) %}
+            {% if vstat == 'verified' and app.is_verified_fresh %}
+            <span class="badge tah-badge-verified">
+                <i class="fa-solid fa-circle-check me-1"></i>Verified
+            </span>
+            {% elif vstat == 'needs_reverification' %}
+            <span class="badge tah-badge-review">
+                <i class="fa-solid fa-rotate me-1"></i>Needs re-verification
+            </span>
+            {% elif vstat == 'needs_review' %}
+            <span class="badge tah-badge-review">
+                <i class="fa-solid fa-magnifying-glass me-1"></i>Needs Review
+            </span>
+            {% elif vstat == 'broken' %}
+            <span class="badge tah-badge-broken">
+                <i class="fa-solid fa-link-slash me-1"></i>Link Issue
+            </span>
+            {% elif vstat == 'pending' %}
+            <span class="badge tah-badge-pending">
+                <i class="fa-regular fa-clock me-1"></i>Pending
+            </span>
+            {% else %}
+            <span class="badge tah-badge-unverified">
+                <i class="fa-solid fa-circle-exclamation me-1"></i>Unverified
+            </span>
+            {% endif %}
+
+            {% if app.pricing_model %}
+            <span class="badge border {{ pricing_styles.get(app.pricing_model, 'bg-light text-dark') }}">
+                {{ app.pricing_model }}
+            </span>
+            {% endif %}
+
+            {% if app.region %}
+            <span class="badge tah-meta-pill border">
+                <i class="fa-solid fa-earth-asia me-1"></i>{{ app.region }}
+            </span>
+            {% endif %}
+
+            {% if app.api_available %}
+            <span class="badge tah-meta-pill border" title="Trading / Developer API Available">API</span>
+            {% endif %}
+        </div>
+
+        <p class="text-secondary small flex-grow-1 mb-3 tah-card-desc">
+            {{ app.description }}
+        </p>
+
+        <div class="mb-3">
+            <div class="text-uppercase fw-semibold text-muted tah-micro-label mb-1">Supported Platforms</div>
+            <div class="d-flex flex-wrap gap-1">
+                {% for plat in app.platforms %}
+                <span class="badge tah-platform-badge">
+                    <i class="{{ platform_icons.get(plat, 'fa-solid fa-mobile') }} me-1"></i>{{ plat }}
+                </span>
+                {% else %}
+                <span class="badge tah-platform-badge">
+                    <i class="fa-solid fa-globe text-info me-1"></i>Web
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mb-3 small text-truncate">
+            <span class="text-muted">Official Site:</span>
+            <a href="{{ app.official_website }}" target="_blank" rel="noopener noreferrer" class="fw-medium text-decoration-none text-primary track-outbound-link" data-app-id="{{ app.app_id }}">
+                {{ app.official_website | replace('https://', '') | replace('http://', '') | replace('www.', '') | trim('/') }}
+                <i class="fa-solid fa-arrow-up-right-from-square ms-1 small"></i>
+            </a>
+        </div>
+
+        <div class="d-grid gap-2 d-sm-flex mt-auto pt-2 border-top">
+            <a href="{{ url_for('application.application_detail', slug=app.slug) }}"
+               class="btn btn-outline-navy btn-sm fw-semibold flex-fill">
+                <i class="fa-regular fa-eye me-1"></i>VIEW DETAILS
+            </a>
+            <a href="{{ app.primary_download_url }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-navy btn-sm fw-semibold flex-fill track-outbound-link"
+               data-app-id="{{ app.app_id }}">
+                <i class="fa-solid fa-download me-1"></i>{% if app.category_slug == 'trading-learning-and-books' %}OPEN RESOURCE{% else %}DOWNLOAD{% endif %}
+            </a>
+        </div>
+    </div>
+</article>

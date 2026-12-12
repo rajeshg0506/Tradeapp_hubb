@@ -1,0 +1,5 @@
+event_type,title,event_date,exchange,status,source_url,description
+rbi_policy,RBI Monetary Policy Committee Decision (fill verified date),YYYY-MM-DD,RBI,scheduled,https://www.rbi.org.in,Verify exact press release date on rbi.org.in before importing
+market_holiday,NSE / BSE Trading Holiday (fill verified holiday name & date),YYYY-MM-DD,NSE / BSE,scheduled,https://www.nseindia.com,Verify official exchange holiday circular before importing
+fo_expiry,Monthly F&O Expiry (fill verified date),YYYY-MM-DD,NSE,scheduled,https://www.nseindia.com,Verify official F&O expiry calendar on exchange site before importing
+results,Quarterly Results (fill company & verified date),YYYY-MM-DD,NSE / BSE,scheduled,https://www.bseindia.com,Verify corporate announcement date on exchange filing

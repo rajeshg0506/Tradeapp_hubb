@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title|default('All Trading Applications') }} — {{ site_name }}{% endblock %}
+{% block meta_description %}{{ page_description|default('Search, filter, and compare verified official trading apps across Android, iOS, Windows, macOS, and Web.') }}{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-5">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-2">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}" class="text-info text-decoration-none">Home</a></li>
+                {% if active_category %}
+                <li class="breadcrumb-item"><a href="{{ url_for('category.categories_list') }}" class="text-info text-decoration-none">Categories</a></li>
+                <li class="breadcrumb-item active text-white-50" aria-current="page">{{ active_category.category_name }}</li>
+                {% else %}
+                <li class="breadcrumb-item active text-white-50" aria-current="page">All Applications</li>
+                {% endif %}
+            </ol>
+        </nav>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+            <div>
+                <h1 class="display-6 fw-bold mb-2">
+                    {% if active_category %}
+                    <i class="{{ active_category.category_icon }} text-info me-2"></i>{{ active_category.category_name }}
+                    {% else %}
+                    All Trading Applications
+                    {% endif %}
+                </h1>
+                <p class="text-white-75 mb-0" style="max-width: 720px;">
+                    {% if active_category %}
+                    {{ active_category.category_description }}
+                    {% else %}
+                    Search by app name, publisher, features, API support, or OS. Combine multiple filters below.
+                    {% endif %}
+                </p>
+            </div>
+            <span class="badge bg-info text-dark fs-6 px-3 py-2 rounded-pill" id="resultsCountBadge">
+                {{ pagination.total if pagination else applications|length }} {{ 'Application' if (pagination.total if pagination else applications|length) == 1 else 'Applications' }}
+            </span>
+        </div>
+    </div>
+</section>
+
+<section class="py-4 tah-section-surface">
+    <div class="container">
+        <!-- Dynamic Filter & Search Toolbar -->
+        <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4 tah-surface-card">
+            <form id="directoryFilterForm" method="get" action="{{ url_for('application.applications_list') }}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-lg-3">
+                        <label for="filterSearchInput" class="form-label small fw-bold text-uppercase text-muted">Search Apps</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <input type="search"
+                                   class="form-control border-start-0"
+                                   id="filterSearchInput"
+                                   name="q"
+                                   value="{{ search_query }}"
+                                   placeholder="Name, API, free, typo-tolerant..."
+                                   autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-3">
+                        <label for="filterCategorySelect" class="form-label small fw-bold text-uppercase text-muted">Category</label>
+                        <select class="form-select" id="filterCategorySelect" name="category">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.slug }}" data-name="{{ cat.category_name }}" {% if selected_category == cat.slug %}selected{% endif %}>
+                                {{ cat.category_name }} ({{ cat.app_count }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-2">
+                        <label for="filterPlatformSelect" class="form-label small fw-bold text-uppercase text-muted">Platform</label>
+                        <select class="form-select" id="filterPlatformSelect" name="platform">
+                            <option value="">All Platforms</option>
+                            {% for plat in platforms %}
+                            <option value="{{ plat }}" {% if selected_platform == plat %}selected{% endif %}>{{ plat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-sm-4 col-lg-2">
+                        <label for="filterPricingSelect" class="form-label small fw-bold text-uppercase text-muted">Free / Paid</label>
+                        <select class="form-select" id="filterPricingSelect" name="pricing">
+                            <option value="">All Pricing</option>
+                            {% for pm in pricing_models %}
+                            <option value="{{ pm }}" {% if selected_pricing == pm %}selected{% endif %}>{{ pm }}</option>
+                            {% endfor %}
+                            <option value="Paid" {% if selected_pricing == 'Paid' %}selected{% endif %}>Paid / Subscription</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-4 col-lg-1">
+                        <label for="filterRegionSelect" class="form-label small fw-bold text-uppercase text-muted">Region</label>
+                        <select class="form-select" id="filterRegionSelect" name="region">
+                            <option value="">All</option>
+                            {% for reg in regions %}
+                            <option value="{{ reg }}" {% if selected_region == reg %}selected{% endif %}>{{ reg }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-sm-4 col-lg-1">
+                        <label for="filterSortSelect" class="form-label small fw-bold text-uppercase text-muted">Sort</label>
+                        <select class="form-select" id="filterSortSelect" name="sort">
+                            <option value="popular" {% if selected_sort == 'popular' %}selected{% endif %}>Popular</option>
+                            <option value="alphabetical" {% if selected_sort == 'alphabetical' %}selected{% endif %}>A-Z</option>
+                            <option value="recent" {% if selected_sort == 'recent' %}selected{% endif %}>Recent</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Combinable Capability Filters -->
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-3 pt-3 border-top">
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="filterBrokerSelect" class="small fw-semibold text-muted mb-0">Type:</label>
+                        <select class="form-select form-select-sm" style="width: auto;" id="filterBrokerSelect" name="broker">
+                            <option value="">Brokers &amp; Tools</option>
+                            <option value="broker" {% if selected_broker == 'broker' %}selected{% endif %}>Brokers Only</option>
+                            <option value="non_broker" {% if selected_broker == 'non_broker' %}selected{% endif %}>Non-Broker Tools &amp; Books</option>
+                        </select>
+                    </div>
+
+                    <div class="form-check form-check-inline mb-0">
+                        <input class="form-check-input capability-filter" type="checkbox" id="filterApi" name="api" value="1" {% if selected_api %}checked{% endif %}>
+                        <label class="form-check-label small fw-medium" for="filterApi">API Available</label>
+                    </div>
+                    <div class="form-check form-check-inline mb-0">
+                        <input class="form-check-input capability-filter" type="checkbox" id="filterAlgo" name="algo" value="1" {% if selected_algo %}checked{% endif %}>
+                        <label class="form-check-label small fw-medium" for="filterAlgo">Algo Support</label>
+                    </div>
+                    <div class="form-check form-check-inline mb-0">
+                        <input class="form-check-input capability-filter" type="checkbox" id="filterVerified" name="verified" value="1" {% if selected_verified %}checked{% endif %}>
+                        <label class="form-check-label small fw-medium" for="filterVerified">Verified Only</label>
+                    </div>
+                    <div class="form-check form-check-inline mb-0">
+                        <input class="form-check-input capability-filter" type="checkbox" id="filterBeginner" name="beginner" value="1" {% if selected_beginner %}checked{% endif %}>
+                        <label class="form-check-label small fw-medium" for="filterBeginner">Beginner-Friendly</label>
+                    </div>
+                    <div class="form-check form-check-inline mb-0">
+                        <input class="form-check-input capability-filter" type="checkbox" id="filterOpenSource" name="open_source" value="1" {% if selected_open_source %}checked{% endif %}>
+                        <label class="form-check-label small fw-medium" for="filterOpenSource">Open-Source</label>
+                    </div>
+
+                    <a href="{{ url_for('application.applications_list') }}" class="btn btn-sm btn-outline-secondary ms-auto rounded-pill px-3">
+                        <i class="fa-solid fa-rotate-left me-1"></i>Clear
+                    </a>
+                </div>
+            </form>
+
+            {% if popular_searches %}
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-2 border-top small">
+                <span class="text-muted fw-semibold">Popular Searches:</span>
+                {% for ps in popular_searches %}
+                <a href="{{ url_for('application.applications_list', q=ps.query_text) }}" class="badge rounded-pill tah-platform-badge text-decoration-none">
+                    {{ ps.query_text }}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Loading Skeleton (shown briefly during AJAX requests) -->
+        <div id="directoryLoadingSkeleton" class="d-none mb-4">
+            <div class="row g-4">
+                {% for _ in range(3) %}
+                <div class="col-md-6 col-xl-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 tah-surface-card">
+                        <div class="placeholder-glow">
+                            <span class="placeholder col-6 mb-3 rounded"></span>
+                            <span class="placeholder col-10 mb-2 rounded"></span>
+                            <span class="placeholder col-8 mb-3 rounded"></span>
+                            <span class="placeholder col-12 py-3 rounded"></span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Applications Grid Container -->
+        <div id="applicationsGridContainer" data-api-url="{{ url_for('application.api_search_applications') }}">
+            {% include 'partials/app_grid.html' %}
+        </div>
+
+        <!-- Directory AdSense Placement -->
+        <div class="mt-5">
+            {% set ad_slot_name = 'infeed' %}
+            {% set ad_label = 'Directory Listings Placement' %}
+            {% include 'partials/ad_slot.html' %}
+        </div>
+    </div>
+</section>
+{% endblock %}

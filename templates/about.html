@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us — {{ site_name }}{% endblock %}
+{% block meta_description %}Learn about TradeApps Hub, an independent trading application directory connecting traders with official websites and download links.{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-5">
+    <div class="container">
+        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 mb-2">About TradeApps Hub</span>
+        <h1 class="display-6 fw-bold mb-2">Every Trading App. One Place.</h1>
+        <p class="text-white-75 mb-0" style="max-width: 700px;">
+            Built to help retail traders, investors, and quantitative developers find official trading software quickly and safely.
+        </p>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                    <h2 class="h4 fw-bold text-navy mb-3">Our Mission</h2>
+                    <p class="text-secondary">
+                        Traders today rely on dozens of specialized tools — from equity brokers and forex terminals to options strategy builders, fundamental screeners, algorithmic engines, and trade journals. Finding the genuine official website or download portal amid lookalike search ads can be time-consuming and risky.
+                    </p>
+                    <p class="text-secondary">
+                        <strong>TradeApps Hub</strong> solves this by maintaining a clean, categorized, completely free directory of trading platforms and tools. Every listing points directly to the software provider's official website and verified download channels.
+                    </p>
+
+                    <h2 class="h4 fw-bold text-navy mt-4 mb-3">How We Handle Links &amp; Safety</h2>
+                    <ul class="text-secondary d-grid gap-2">
+                        <li>We <strong>never</strong> host third-party APK, EXE, DMG, or installer binaries on our servers.</li>
+                        <li>Every download button directs you to the vendor's official website, web terminal, Google Play Store, or Apple App Store page.</li>
+                        <li>Links are explicitly checked before receiving a <em>Verified Official Link</em> status badge.</li>
+                        <li>Browsing, searching, and saving favorites require zero login or personal data registration.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <h3 class="h5 fw-bold text-navy mb-3">Directory Highlights</h3>
+                    <ul class="list-unstyled d-grid gap-3 mb-0">
+                        <li class="d-flex gap-3">
+                            <i class="fa-solid fa-layer-group text-info fs-5 mt-1"></i>
+                            <div>
+                                <div class="fw-semibold text-navy">8 Core Categories</div>
+                                <div class="small text-muted">Stocks, Forex, Crypto, Options, Analysis, Algo, Desktop &amp; Journals.</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="fa-solid fa-laptop-code text-info fs-5 mt-1"></i>
+                            <div>
+                                <div class="fw-semibold text-navy">5 Supported Platforms</div>
+                                <div class="small text-muted">Android, iOS, Windows, macOS, and Web browsers.</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="fa-solid fa-scale-balanced text-info fs-5 mt-1"></i>
+                            <div>
+                                <div class="fw-semibold text-navy">Independent Directory</div>
+                                <div class="small text-muted">Informational resource only — no brokerage or investment advice.</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-navy text-white">
+                    <h3 class="h5 fw-bold mb-2">Suggest an Application?</h3>
+                    <p class="small text-white-50 mb-3">Know a legitimate trading tool or noticed an updated official URL? Let our editorial team know.</p>
+                    <a href="{{ url_for('home.contact') }}" class="btn btn-info fw-semibold text-dark">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

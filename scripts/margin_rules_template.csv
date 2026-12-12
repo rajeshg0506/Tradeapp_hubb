@@ -1,0 +1,7 @@
+exchange,segment,margin_pct,max_leverage,effective_date,source_url,notes,is_active
+NSE,Equity Delivery,,,YYYY-MM-DD,https://www.nseindia.com,Fill verified margin % or max leverage from official exchange/broker circular,1
+NSE,Equity Intraday,,,YYYY-MM-DD,https://www.nseindia.com,Fill verified intraday margin % (e.g. peak margin / VaR+ELM),1
+NSE,Equity Futures,,,YYYY-MM-DD,https://www.nseindia.com,Fill verified SPAN + Exposure margin % baseline,1
+NSE,Options Selling,,,YYYY-MM-DD,https://www.nseindia.com,Fill verified baseline option-writing margin %,1
+BSE,Equity Delivery,,,YYYY-MM-DD,https://www.bseindia.com,Fill verified margin %,1
+MCX,Commodity Futures,,,YYYY-MM-DD,https://www.mcxindia.com,Fill verified MCX baseline margin %,1

@@ -1,0 +1,116 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Market Calendar Admin — {{ site_name }}{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-navy mb-1">Economic &amp; Market Calendar Management</h1>
+        <p class="text-muted small mb-0">Manage RBI policy dates, F&amp;O expiries, exchange holidays, and results announcements. Import bulk dates via CSV.</p>
+    </div>
+    <a href="{{ url_for('tools.market_calendar') }}" target="_blank" class="btn btn-outline-navy btn-sm">
+        <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>View Public Calendar
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <h2 class="h5 fw-bold text-navy mb-3">Add Calendar Event</h2>
+            <form method="post" action="{{ url_for('admin.calendar_events_admin') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="create">
+                <div class="mb-2">
+                    <label class="form-label small fw-bold">Event Type</label>
+                    <select name="event_type" class="form-select form-select-sm">
+                        <option value="rbi_policy">RBI Policy</option>
+                        <option value="fo_expiry">F&amp;O Expiry</option>
+                        <option value="market_holiday">Market Holiday</option>
+                        <option value="results">Corporate Results</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-bold">Title</label>
+                    <input type="text" name="title" class="form-control form-control-sm" placeholder="e.g. RBI MPC Bi-Monthly Policy Decision" required>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Date</label>
+                        <input type="date" name="event_date" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Status</label>
+                        <select name="status" class="form-select form-select-sm">
+                            {% for st in event_statuses %}
+                            <option value="{{ st }}">{{ st | title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-bold">Exchange / Body</label>
+                    <input type="text" name="exchange" class="form-control form-control-sm" placeholder="NSE / BSE / RBI">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-bold">Official Source URL</label>
+                    <input type="url" name="source_url" class="form-control form-control-sm" placeholder="https://www.nseindia.com/...">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Description (Optional)</label>
+                    <textarea name="description" rows="2" class="form-control form-control-sm"></textarea>
+                </div>
+                <button type="submit" class="btn btn-navy btn-sm w-100 fw-semibold">Add Calendar Event</button>
+            </form>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <h2 class="h5 fw-bold text-navy mb-2">Bulk CSV Import</h2>
+            <p class="text-muted small mb-2">Columns: <code>event_type,title,event_date,exchange,status,source_url,description</code></p>
+            <form method="post" enctype="multipart/form-data" action="{{ url_for('admin.calendar_events_admin') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="import_csv">
+                <input type="file" name="csv_file" accept=".csv" class="form-control form-control-sm mb-2" required>
+                <button type="submit" class="btn btn-outline-navy btn-sm w-100 fw-semibold">Import CSV</button>
+            </form>
+            <div class="form-text mt-2">Template: <code>scripts/calendar_events_template.csv</code></div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <h2 class="h5 fw-bold text-navy mb-3">Scheduled &amp; Past Events ({{ events | length }})</h2>
+            {% if events %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                    <tbody>
+                        {% for ev in events %}
+                        <tr>
+                            <td class="text-nowrap fw-semibold">{{ ev.event_date }}</td>
+                            <td><span class="badge bg-info-subtle text-info-emphasis">{{ ev.event_type }}</span></td>
+                            <td>
+                                <strong>{{ ev.title }}</strong>
+                                {% if ev.exchange %}<div class="text-muted">{{ ev.exchange }}</div>{% endif %}
+                            </td>
+                            <td class="text-capitalize">{{ ev.status }}</td>
+                            <td class="text-end text-nowrap">
+                                <form method="post" action="{{ url_for('admin.calendar_events_admin') }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="event_id" value="{{ ev.event_id }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No calendar events added yet. Use the form or CSV import on the left to add verified market dates.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

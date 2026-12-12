@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Lumpsum &amp; CAGR Calculator — Compounding &amp; Annualized Return | {{ site_name }}{% endblock %}
+{% block meta_description %}Calculate one-time lumpsum investment compounding or compute exact Compound Annual Growth Rate (CAGR) between initial and final values. Estimate only.{% endblock %}
+{% block extra_head %}
+<script type="application/ld+json">{{ tool_json_ld | safe }}</script>
+{% endblock %}
+
+{% block content %}
+<section class="tah-page-header text-white py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-2">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('tools.tools_index') }}" class="text-info text-decoration-none">Tools</a></li>
+                <li class="breadcrumb-item active text-white-50">Lumpsum &amp; CAGR Calculator</li>
+            </ol>
+        </nav>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <h1 class="h2 fw-bold mb-0">Lumpsum &amp; CAGR Calculator</h1>
+            <span class="badge bg-info text-dark">Estimate Only</span>
+        </div>
+        <p class="text-white-75 small mb-0 mt-1">Project one-time lumpsum growth or measure historical annualized growth rate (CAGR).</p>
+    </div>
+</section>
+
+<section class="py-5 tah-section-surface">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card tah-surface-card border shadow-sm rounded-4 p-4 h-100">
+                    <h2 class="h5 fw-bold text-navy mb-3">Lumpsum Growth Estimator</h2>
+                    <form id="lumpsumCalcForm" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="lumpPrincipal" class="form-label small fw-bold">Initial Amount (INR)</label>
+                                <input type="number" class="form-control" id="lumpPrincipal" min="1" max="10000000000" step="1000" value="100000" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="lumpRate" class="form-label small fw-bold">Assumed Rate (% p.a.)</label>
+                                <input type="number" class="form-control" id="lumpRate" min="0" max="100" step="0.1" value="12" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="lumpYears" class="form-label small fw-bold">Years</label>
+                                <input type="number" class="form-control" id="lumpYears" min="0.5" max="80" step="0.5" value="5" required>
+                            </div>
+                        </div>
+                        <div id="lumpError" class="alert alert-danger small py-2 mt-3 d-none" role="alert"></div>
+                        <button type="submit" class="btn btn-navy mt-3 fw-semibold">Calculate Lumpsum</button>
+                    </form>
+                    <div class="row g-2 mt-3 text-center">
+                        <div class="col-4"><div class="p-2 rounded border bg-light small"><div class="text-muted">Invested</div><strong id="lumpOutInvested">-</strong></div></div>
+                        <div class="col-4"><div class="p-2 rounded border bg-light small"><div class="text-muted">Gain</div><strong class="text-success" id="lumpOutGain">-</strong></div></div>
+                        <div class="col-4"><div class="p-2 rounded border bg-light small"><div class="text-muted">Est. Value</div><strong class="text-primary" id="lumpOutTotal">-</strong></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card tah-surface-card border shadow-sm rounded-4 p-4 h-100">
+                    <h2 class="h5 fw-bold text-navy mb-3">CAGR Calculator (Annualized Growth)</h2>
+                    <form id="cagrCalcForm" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="cagrInitial" class="form-label small fw-bold">Initial Value</label>
+                                <input type="number" class="form-control" id="cagrInitial" min="0.01" max="1000000000000" step="100" value="100000" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="cagrFinal" class="form-label small fw-bold">Final Value</label>
+                                <input type="number" class="form-control" id="cagrFinal" min="0" max="1000000000000" step="100" value="180000" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="cagrYears" class="form-label small fw-bold">Years</label>
+                                <input type="number" class="form-control" id="cagrYears" min="0.01" max="100" step="0.1" value="5" required>
+                            </div>
+                        </div>
+                        <div id="cagrError" class="alert alert-danger small py-2 mt-3 d-none" role="alert"></div>
+                        <button type="submit" class="btn btn-outline-navy mt-3 fw-semibold">Calculate CAGR</button>
+                    </form>
+                    <div class="row g-2 mt-3 text-center">
+                        <div class="col-4"><div class="p-2 rounded border bg-light small"><div class="text-muted">CAGR %</div><strong class="text-primary" id="cagrOutPct">-</strong></div></div>
+                        <div class="col-4"><div class="p-2 rounded border bg-light small"><div class="text-muted">Abs. Return %</div><strong id="cagrOutAbs">-</strong></div></div>
+                        <div class="col-4"><div class="p-2 rounded border bg-light small"><div class="text-muted">Total Gain</div><strong class="text-success" id="cagrOutGain">-</strong></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% include 'partials/tool_disclaimer.html' %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/calculators.js') }}" defer></script>
+{% endblock %}
